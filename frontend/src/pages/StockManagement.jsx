@@ -74,7 +74,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
   const loadStockData = async () => {
     setLoading(true);
     try {
-      if (subTab === 'part_wise') {
+      if (subTab === 'part_wise' || subTab === 'date_wise') {
         const res = await api.getStock('part_wise', { workshop: currentWorkshop, from_date: fromDate, to_date: toDate });
         setPartWiseData(res.data || []);
       } else if (subTab === 'party_wise') {
@@ -120,9 +120,17 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
     return (fromDate || toDate) ? (p.parts || []).length > 0 : true;
   });
 
+  const filteredDateWiseParts = filteredPartWise.filter(p =>
+    Number(p.total_outward || 0) > 0 ||
+    Number(p.total_machine_rejection || 0) > 0 ||
+    Number(p.total_forging_rejection || 0) > 0
+  );
+
   const periodTotals =
     subTab === 'part_wise'
       ? sumFields(filteredPartWise, 'total_outward', 'total_machine_rejection', 'total_forging_rejection')
+      : subTab === 'date_wise'
+      ? sumFields(filteredDateWiseParts, 'total_outward', 'total_machine_rejection', 'total_forging_rejection')
       : subTab === 'party_wise'
       ? sumFields(filteredPartyWise.flatMap(p => p.parts || []), 'outward_qty', 'machine_rej_qty', 'forging_rej_qty')
       : subTab === 'matrix'
@@ -163,6 +171,14 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
             pt.inward_qty, pt.outward_qty, pt.machine_rej_qty || 0, pt.forging_rej_qty || 0, pt.current_stock
           ]);
         });
+      });
+    } else if (subTab === 'date_wise') {
+      headers = ['Part No', 'Description', 'Grade', 'Dispatch Qty', 'Machine Rej Qty', 'Forging Rej Qty', 'Sum (Dispatch + Rej)', 'Unit'];
+      rows = filteredDateWiseParts.map(p => {
+        const outQty = Number(p.total_outward || 0);
+        const mRej = Number(p.total_machine_rejection || 0);
+        const fRej = Number(p.total_forging_rejection || 0);
+        return [`"${p.part_no}"`, `"${p.description}"`, `"${p.grade || ''}"`, outQty, mRej, fRej, outQty + mRej + fRej, `"${p.unit || 'NOS'}"`];
       });
     }
 
@@ -275,6 +291,18 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
           </button>
 
           <button
+            onClick={() => setSubTab('date_wise')}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+              subTab === 'date_wise'
+                ? 'bg-sky-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Date-wise Dispatch</span>
+          </button>
+
+          <button
             onClick={() => setSubTab('matrix')}
             className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
               subTab === 'matrix'
@@ -307,7 +335,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
           <input
             type="text"
             placeholder={
-              subTab === 'part_wise' ? "Search by part no, description, grade..." :
+              subTab === 'part_wise' || subTab === 'date_wise' ? "Search by part no, description, grade..." :
               subTab === 'party_wise' ? "Search by customer name, GSTIN..." :
               "Search stock..."
             }
@@ -778,6 +806,116 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
               No parties found.
             </div>
           )}
+        </div>
+      )}
+
+      {/* ==================== VIEW 2.5: DATE-WISE PART DISPATCH ==================== */}
+      {subTab === 'date_wise' && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-slate-50/50">
+            <div>
+              <span className="font-semibold text-slate-900 text-sm">
+                Part-wise Dispatch & Rejection Summary ({filteredDateWiseParts.length} Parts)
+              </span>
+              <div className="text-xs text-slate-500">
+                {fromDate || toDate
+                  ? `Showing part-wise totals from ${fromDate || 'Start'} to ${toDate || 'Today'}`
+                  : 'Select From & To dates above to filter part-wise dispatch and rejection sums'}
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                  <th className="py-3 px-4">Part Number & Details</th>
+                  <th className="py-3 px-4 text-center">Grade</th>
+                  <th className="py-3 px-4 text-right">Dispatch Qty</th>
+                  <th className="py-3 px-4 text-right">Machine Rej Qty</th>
+                  <th className="py-3 px-4 text-right">Forging Rej Qty</th>
+                  <th className="py-3 px-4 text-right font-bold text-slate-900">Sum (Disp + Rej)</th>
+                  <th className="py-3 px-4 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredDateWiseParts.length > 0 ? (
+                  filteredDateWiseParts.map((part) => {
+                    const outQty = Number(part.total_outward || 0);
+                    const mRej = Number(part.total_machine_rejection || 0);
+                    const fRej = Number(part.total_forging_rejection || 0);
+                    const rowSum = outQty + mRej + fRej;
+
+                    return (
+                      <tr key={part.part_id} className="hover:bg-slate-50/80 transition">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-slate-900 font-mono text-sm">{part.part_no}</div>
+                          <div className="text-xs text-slate-500">{part.description}</div>
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-mono text-xs">
+                          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded font-medium">
+                            {part.grade || '-'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono text-indigo-700 font-semibold tabular-nums">
+                          {outQty.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono text-amber-700 font-medium tabular-nums">
+                          {mRej.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono text-rose-700 font-medium tabular-nums">
+                          {fRej.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums">
+                          {rowSum.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <button
+                            onClick={() => {
+                              setSelectedPartId(part.part_id);
+                              setSubTab('ledger');
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition"
+                          >
+                            <span>Ledger</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan="7" className="py-8 text-center text-slate-400 text-sm">
+                      No dispatches or rejections found for the selected date range.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+              {filteredDateWiseParts.length > 0 && (
+                <tfoot>
+                  <tr className="bg-slate-100/90 border-t-2 border-slate-200 font-bold text-xs">
+                    <td colSpan="2" className="py-3 px-4 text-right uppercase tracking-wider text-slate-700">
+                      Total Sum ({filteredDateWiseParts.length} Parts):
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-indigo-800 tabular-nums text-sm">
+                      {periodTotals.dispatch.toLocaleString()}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-amber-800 tabular-nums text-sm">
+                      {periodTotals.mRej.toLocaleString()}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-rose-800 tabular-nums text-sm">
+                      {periodTotals.fRej.toLocaleString()}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-emerald-700 tabular-nums text-sm">
+                      {totalOutwardSum.toLocaleString()} <span className="text-xs font-sans font-normal text-slate-500">NOS</span>
+                    </td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              )}
+            </table>
+          </div>
         </div>
       )}
 
