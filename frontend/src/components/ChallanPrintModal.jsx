@@ -44,6 +44,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
   const totalMachineRej = items.reduce((sum, it) => sum + Number(it.machine_rejection || 0), 0);
   const totalForgingRej = items.reduce((sum, it) => sum + Number(it.forging_rejection || 0), 0);
   const totalWaste = items.reduce((sum, it) => sum + Number(it.waste_quantity || (Number(it.machine_rejection || 0) + Number(it.forging_rejection || 0))), 0);
+  const totalScrapOnly = Math.max(0, totalWaste - (totalMachineRej + totalForgingRej));
   const totalAmt = items.reduce((sum, it) => sum + Number(it.amount || 0), 0);
 
   const copies = [
@@ -261,7 +262,18 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
             <div className="col-span-2">
               2. Quantity Despatched as Entered in Account (Nos/Weight/Litre/Meter) after Processing / Job Working
             </div>
-            <div className="pl-2 font-mono font-bold">{isOutward ? `${totalQty.toFixed(3)} NOS` : '_________________________'}</div>
+            <div className="pl-2 font-mono font-bold">
+              {isOutward ? (
+                <div>
+                  <div>{totalQty.toFixed(3)} NOS</div>
+                  {(totalMachineRej > 0 || totalForgingRej > 0) && (
+                    <div className="text-[10px] font-semibold text-slate-700 mt-0.5">
+                      (M/C Rej: {totalMachineRej.toFixed(3)} | Forging Rej: {totalForgingRej.toFixed(3)})
+                    </div>
+                  )}
+                </div>
+              ) : '_________________________'}
+            </div>
           </div>
           <div className="p-1.5 grid grid-cols-3">
             <div className="col-span-2">
@@ -278,16 +290,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
               4. Quantity of Waste / Rejection, if any generated and particulars of it's disposal
             </div>
             <div className="pl-2 font-mono">
-              {totalWaste > 0 ? (
-                <div>
-                  <span>{totalWaste.toFixed(3)} NOS Total Scrap</span>
-                  {(totalMachineRej > 0 || totalForgingRej > 0) && (
-                    <span className="text-[10px] text-slate-600 block">
-                      (M/C Rej: {totalMachineRej.toFixed(3)} | Forging Rej: {totalForgingRej.toFixed(3)})
-                    </span>
-                  )}
-                </div>
-              ) : (challan.total_waste ? `${Number(challan.total_waste).toFixed(3)} NOS (Scrap Return)` : 'NIL / As per norm')}
+              {totalScrapOnly > 0 ? `${totalScrapOnly.toFixed(3)} NOS Total Scrap` : 'NIL / As per norm'}
             </div>
           </div>
         </div>
