@@ -674,7 +674,10 @@ class LocalDataStore {
       });
     });
 
-    txs.sort((a, b) => (a.challan_date > b.challan_date ? 1 : -1));
+    txs.sort((a, b) =>
+      String(a.challan_date || '').localeCompare(String(b.challan_date || '')) ||
+      Number(a.doc_id || 0) - Number(b.doc_id || 0)
+    );
 
     let balance = 0;
     txs.forEach(t => {
