@@ -130,20 +130,26 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
         <table className="w-full text-xs text-left border-collapse">
           <thead>
             <tr className="border-b border-black bg-slate-100 font-bold divide-x divide-black text-center">
-              <th className="p-1.5 w-10">Sr.</th>
+              <th className="p-1.5 w-8">Sr.</th>
               <th className="p-1.5 text-left">Description of Goods</th>
-              <th className="p-1.5 w-24">Grade</th>
-              <th className="p-1.5 w-24">HSN Code</th>
-              <th className="p-1.5 w-24 text-right">Quantity</th>
-              <th className="p-1.5 w-20 text-right">Rate (₹)</th>
-              <th className="p-1.5 w-28 text-right">Amount (₹)</th>
+              <th className="p-1.5 w-16">Grade</th>
+              <th className="p-1.5 w-16">HSN Code</th>
+              <th className="p-1.5 w-20 text-right">Quantity</th>
+              {isOutward && (
+                <>
+                  <th className="p-1.5 w-20 text-right">Machine Rejection</th>
+                  <th className="p-1.5 w-20 text-right">Forging Rejection</th>
+                </>
+              )}
+              <th className="p-1.5 w-16 text-right">Rate (₹)</th>
+              <th className="p-1.5 w-20 text-right">Amount (₹)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-black">
             {items.map((it, idx) => (
               <tr key={idx} className="divide-x divide-black align-top">
-                <td className="p-2 text-center">{idx + 1}</td>
-                <td className="p-2">
+                <td className="p-1.5 text-center">{idx + 1}</td>
+                <td className="p-1.5">
                   <div className="font-bold text-sm">{it.part_no}</div>
                   <div className="text-slate-700">{it.part_description}</div>
                   {it.inward_challan_no && (
@@ -156,51 +162,65 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
                       Heat No.: {it.heat_no}
                     </div>
                   )}
-                  {Number(it.machine_rejection || 0) > 0 && (
-                    <div className="text-[11px] text-rose-700 font-semibold mt-0.5">
-                      Machine Rejection: {Number(it.machine_rejection).toFixed(3)} {it.unit || 'NOS'}
-                    </div>
-                  )}
-                  {Number(it.forging_rejection || 0) > 0 && (
-                    <div className="text-[11px] text-amber-700 font-semibold mt-0.5">
-                      Forging Rejection: {Number(it.forging_rejection).toFixed(3)} {it.unit || 'NOS'}
-                    </div>
-                  )}
                   {Number(it.waste_quantity || 0) > 0 && !(Number(it.machine_rejection || 0) > 0 || Number(it.forging_rejection || 0) > 0) && (
                     <div className="text-[11px] text-amber-700 font-semibold mt-0.5">
                       Waste / Scrap Qty: {Number(it.waste_quantity).toFixed(3)} {it.unit || 'NOS'}
                     </div>
                   )}
                 </td>
-                <td className="p-2 text-center font-mono">{it.grade || it.default_grade || '-'}</td>
-                <td className="p-2 text-center font-mono">{it.hsn_code || it.default_hsn || '73261910'}</td>
-                <td className="p-2 text-right font-mono font-semibold">
+                <td className="p-1.5 text-center font-mono">{it.grade || it.default_grade || '-'}</td>
+                <td className="p-1.5 text-center font-mono">{it.hsn_code || it.default_hsn || '73261910'}</td>
+                <td className="p-1.5 text-right font-mono font-semibold whitespace-nowrap">
                   {Number(it.quantity).toFixed(3)}
                   <span className="text-[10px] text-slate-600 ml-1">{it.unit || 'NOS'}</span>
                 </td>
-                <td className="p-2 text-right font-mono">{Number(it.rate || 0).toFixed(2)}</td>
-                <td className="p-2 text-right font-mono font-semibold">{Number(it.amount || 0).toFixed(2)}</td>
+                {isOutward && (
+                  <>
+                    <td className="p-1.5 text-right font-mono font-semibold text-rose-700 whitespace-nowrap">
+                      {Number(it.machine_rejection || 0).toFixed(3)}
+                      <span className="text-[10px] text-slate-600 ml-1">{it.unit || 'NOS'}</span>
+                    </td>
+                    <td className="p-1.5 text-right font-mono font-semibold text-amber-700 whitespace-nowrap">
+                      {Number(it.forging_rejection || 0).toFixed(3)}
+                      <span className="text-[10px] text-slate-600 ml-1">{it.unit || 'NOS'}</span>
+                    </td>
+                  </>
+                )}
+                <td className="p-1.5 text-right font-mono whitespace-nowrap">{Number(it.rate || 0).toFixed(2)}</td>
+                <td className="p-1.5 text-right font-mono font-semibold whitespace-nowrap">{Number(it.amount || 0).toFixed(2)}</td>
               </tr>
             ))}
 
             {items.length === 1 && (
               <tr className="divide-x divide-black h-12">
-                <td className="p-2 text-center"></td>
-                <td className="p-2"></td>
-                <td className="p-2"></td>
-                <td className="p-2"></td>
-                <td className="p-2"></td>
-                <td className="p-2"></td>
-                <td className="p-2"></td>
+                <td className="p-1.5 text-center"></td>
+                <td className="p-1.5"></td>
+                <td className="p-1.5"></td>
+                <td className="p-1.5"></td>
+                <td className="p-1.5"></td>
+                {isOutward && (
+                  <>
+                    <td className="p-1.5"></td>
+                    <td className="p-1.5"></td>
+                  </>
+                )}
+                <td className="p-1.5"></td>
+                <td className="p-1.5"></td>
               </tr>
             )}
 
             {/* Totals Row */}
             <tr className="border-t-2 border-black font-bold divide-x divide-black bg-slate-50">
-              <td colSpan="4" className="p-2 text-right uppercase">Total:</td>
-              <td className="p-2 text-right font-mono text-sm">{totalQty.toFixed(3)}</td>
-              <td className="p-2"></td>
-              <td className="p-2 text-right font-mono text-sm">₹ {totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+              <td colSpan="4" className="p-1.5 text-right uppercase">Total:</td>
+              <td className="p-1.5 text-right font-mono text-sm whitespace-nowrap">{totalQty.toFixed(3)}</td>
+              {isOutward && (
+                <>
+                  <td className="p-1.5 text-right font-mono text-sm text-rose-700 whitespace-nowrap">{totalMachineRej.toFixed(3)}</td>
+                  <td className="p-1.5 text-right font-mono text-sm text-amber-700 whitespace-nowrap">{totalForgingRej.toFixed(3)}</td>
+                </>
+              )}
+              <td className="p-1.5"></td>
+              <td className="p-1.5 text-right font-mono text-sm whitespace-nowrap">₹ {totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
             </tr>
           </tbody>
         </table>
