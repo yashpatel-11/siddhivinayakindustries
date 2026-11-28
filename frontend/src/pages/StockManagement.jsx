@@ -16,10 +16,22 @@ import {
   CheckCircle2,
   ExternalLink,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Calendar,
+  X
 } from 'lucide-react';
 import { api } from '../services/api';
 import { exportPartyWiseToExcel, exportFullInventoryExcel } from '../utils/excelExport';
+
+const sumFields = (rows, outKey, mRejKey, fRejKey) =>
+  rows.reduce(
+    (acc, r) => ({
+      dispatch: acc.dispatch + Number(r[outKey] || 0),
+      mRej: acc.mRej + Number(r[mRejKey] || 0),
+      fRej: acc.fRej + Number(r[fRejKey] || 0)
+    }),
+    { dispatch: 0, mRej: 0, fRej: 0 }
+  );
 
 export default function StockManagement({ onNavigateWithData, currentWorkshop = 'siddhivinayak' }) {
   const [subTab, setSubTab] = useState('part_wise'); // 'part_wise' | 'party_wise' | 'matrix' | 'ledger'
@@ -37,6 +49,8 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPartyId, setSelectedPartyId] = useState('');
   const [selectedPartId, setSelectedPartId] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [partiesList, setPartiesList] = useState([]);
   const [partsList, setPartsList] = useState([]);
 
@@ -46,7 +60,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
 
   useEffect(() => {
     loadStockData();
-  }, [subTab, selectedPartyId, selectedPartId, currentWorkshop]);
+  }, [subTab, selectedPartyId, selectedPartId, fromDate, toDate, currentWorkshop]);
 
   const loadMasters = async () => {
     const [pRes, partsRes] = await Promise.all([
@@ -61,15 +75,17 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
     setLoading(true);
     try {
       if (subTab === 'part_wise') {
-        const res = await api.getStock('part_wise', { workshop: currentWorkshop });
+        const res = await api.getStock('part_wise', { workshop: currentWorkshop, from_date: fromDate, to_date: toDate });
         setPartWiseData(res.data || []);
       } else if (subTab === 'party_wise') {
-        const res = await api.getStock('party_wise', { workshop: currentWorkshop });
+        const res = await api.getStock('party_wise', { workshop: currentWorkshop, from_date: fromDate, to_date: toDate });
         setPartyWiseData(res.data || []);
       } else if (subTab === 'matrix') {
         const res = await api.getStock('matrix', {
           party_id: selectedPartyId,
           part_id: selectedPartId,
+          from_date: fromDate,
+          to_date: toDate,
           workshop: currentWorkshop
         });
         setMatrixData(res.data || []);
@@ -77,6 +93,8 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
         const res = await api.getStock('ledger', {
           party_id: selectedPartyId,
           part_id: selectedPartId,
+          from_date: fromDate,
+          to_date: toDate,
           workshop: currentWorkshop
         });
         setLedgerData(res || { current_balance: 0, data: [] });
@@ -95,10 +113,22 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
     (p.grade && p.grade.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  const filteredPartyWise = partyWiseData.filter(p =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (p.gstin && p.gstin.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredPartyWise = partyWiseData.filter(p => {
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.gstin && p.gstin.toLowerCase().includes(searchQuery.toLowerCase()));
+    if (!matchesSearch) return false;
+    return (fromDate || toDate) ? (p.parts || []).length > 0 : true;
+  });
+
+  const periodTotals =
+    subTab === 'part_wise'
+      ? sumFields(filteredPartWise, 'total_outward', 'total_machine_rejection', 'total_forging_rejection')
+      : subTab === 'party_wise'
+      ? sumFields(filteredPartyWise.flatMap(p => p.parts || []), 'outward_qty', 'machine_rej_qty', 'forging_rej_qty')
+      : subTab === 'matrix'
+      ? sumFields(matrixData, 'total_outward', 'total_machine_rejection', 'total_forging_rejection')
+      : sumFields(ledgerData.data || [], 'qty_out', 'qty_machine_rej', 'qty_forging_rej');
+  const totalOutwardSum = periodTotals.dispatch + periodTotals.mRej + periodTotals.fRej;
 
   const handleExportPartyWiseExcel = async (specificPartNo = null) => {
     let pWise = partyWiseData;
@@ -312,6 +342,94 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
             </select>
           </div>
         )}
+
+        {/* Date Range Filter */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-xs font-medium text-slate-500">From</span>
+            <input
+              type="date"
+              value={fromDate}
+              max={toDate || undefined}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
+              aria-label="From Date"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-xs font-medium text-slate-500">To</span>
+            <input
+              type="date"
+              value={toDate}
+              min={fromDate || undefined}
+              onChange={(e) => setToDate(e.target.value)}
+              className="text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
+              aria-label="To Date"
+            />
+          </div>
+
+          {(fromDate || toDate) && (
+            <button
+              type="button"
+              onClick={() => { setFromDate(''); setToDate(''); }}
+              className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg transition"
+              title="Clear date filter"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Clear</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Dispatch & Rejection Totals Summary */}
+      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+            <Calendar className="w-3.5 h-3.5 text-sky-600" />
+            <span>
+              {fromDate || toDate
+                ? `Selected Period Summary (${fromDate || 'Start'} to ${toDate || 'Today'})`
+                : 'Overall Dispatch & Rejection Summary (All Dates)'}
+            </span>
+          </div>
+          {loading && <span className="text-xs text-slate-400">Updating...</span>}
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5">
+            <div className="text-xs font-medium text-indigo-700">Dispatch Quantity</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-indigo-950 mt-1">
+              {periodTotals.dispatch.toLocaleString()} <span className="text-xs font-sans font-normal text-indigo-600">NOS</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-amber-100 bg-amber-50/50 p-3.5">
+            <div className="text-xs font-medium text-amber-700">Machine Rejection Qty</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-amber-950 mt-1">
+              {periodTotals.mRej.toLocaleString()} <span className="text-xs font-sans font-normal text-amber-600">NOS</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-rose-100 bg-rose-50/50 p-3.5">
+            <div className="text-xs font-medium text-rose-700">Forging Rejection Qty</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-rose-950 mt-1">
+              {periodTotals.fRej.toLocaleString()} <span className="text-xs font-sans font-normal text-rose-600">NOS</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5 text-white">
+            <div className="text-xs font-medium text-slate-300">Dispatch + Rejection Sum</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-emerald-400 mt-1">
+              {totalOutwardSum.toLocaleString()} <span className="text-xs font-sans font-normal text-slate-400">NOS</span>
+            </div>
+            <div className="text-[11px] text-slate-400 mt-0.5">
+              Dispatch + M/C Rej + Forging Rej
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ==================== VIEW 1: PART-WISE STOCK ==================== */}

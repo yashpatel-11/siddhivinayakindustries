@@ -109,6 +109,15 @@ export const matchWorkshop = (itemWs, targetWs) => {
   return !normItem.includes('gayatri') && normItem !== 'gi';
 };
 
+export const inDateRange = (dateStr, fromDate, toDate) => {
+  if (!fromDate && !toDate) return true;
+  const d = String(dateStr || '').slice(0, 10);
+  if (!d) return false;
+  if (fromDate && d < fromDate) return false;
+  if (toDate && d > toDate) return false;
+  return true;
+};
+
 const GAYATRI_INITIAL_INWARDS = [
   {
     id: 101,
@@ -449,10 +458,10 @@ class LocalDataStore {
     };
   }
 
-  getStockPartWise(workshop = this.currentWorkshop) {
+  getStockPartWise(workshop = this.currentWorkshop, fromDate = '', toDate = '') {
     this.load();
-    const wsInwards = this.inwards.filter(i => matchWorkshop(i.workshop, workshop));
-    const wsOutwards = this.outwards.filter(o => matchWorkshop(o.workshop, workshop));
+    const wsInwards = this.inwards.filter(i => matchWorkshop(i.workshop, workshop) && inDateRange(i.challan_date, fromDate, toDate));
+    const wsOutwards = this.outwards.filter(o => matchWorkshop(o.workshop, workshop) && inDateRange(o.challan_date, fromDate, toDate));
     const wsParts = this.getParts(workshop);
 
     return wsParts.map(part => {
@@ -503,10 +512,10 @@ class LocalDataStore {
     });
   }
 
-  getStockPartyWise(workshop = this.currentWorkshop) {
+  getStockPartyWise(workshop = this.currentWorkshop, fromDate = '', toDate = '') {
     this.load();
-    const wsInwards = this.inwards.filter(i => matchWorkshop(i.workshop, workshop));
-    const wsOutwards = this.outwards.filter(o => matchWorkshop(o.workshop, workshop));
+    const wsInwards = this.inwards.filter(i => matchWorkshop(i.workshop, workshop) && inDateRange(i.challan_date, fromDate, toDate));
+    const wsOutwards = this.outwards.filter(o => matchWorkshop(o.workshop, workshop) && inDateRange(o.challan_date, fromDate, toDate));
     const wsParties = this.getParties(workshop);
 
     return wsParties.map(party => {
@@ -577,10 +586,10 @@ class LocalDataStore {
     });
   }
 
-  getMatrix(partyId, partId, workshop = this.currentWorkshop) {
+  getMatrix(partyId, partId, workshop = this.currentWorkshop, fromDate = '', toDate = '') {
     this.load();
     const list = [];
-    const partyWise = this.getStockPartyWise(workshop);
+    const partyWise = this.getStockPartyWise(workshop, fromDate, toDate);
     partyWise.forEach(party => {
       if (partyId && Number(party.id) !== Number(partyId)) return;
       party.parts.forEach(part => {
@@ -605,7 +614,7 @@ class LocalDataStore {
     return list;
   }
 
-  getLedger(partyId, partId, workshop = this.currentWorkshop) {
+  getLedger(partyId, partId, workshop = this.currentWorkshop, fromDate = '', toDate = '') {
     this.load();
     const txs = [];
     const wsInwards = this.inwards.filter(i => matchWorkshop(i.workshop, workshop));
@@ -673,9 +682,13 @@ class LocalDataStore {
       t.running_balance = balance;
     });
 
+    const filteredTxs = (fromDate || toDate)
+      ? txs.filter(t => inDateRange(t.challan_date, fromDate, toDate))
+      : txs;
+
     return {
       current_balance: balance,
-      data: txs
+      data: filteredTxs
     };
   }
 
@@ -1404,6 +1417,8 @@ export const api = {
     let query = `stock.php?type=${type}&workshop=${ws}`;
     if (params.party_id) query += `&party_id=${params.party_id}`;
     if (params.part_id) query += `&part_id=${params.part_id}`;
+    if (params.from_date) query += `&from_date=${encodeURIComponent(params.from_date)}`;
+    if (params.to_date) query += `&to_date=${encodeURIComponent(params.to_date)}`;
 
     const res = await fetchFromBackend(query);
     if (res.data && res.data.status === 'success') {
@@ -1411,13 +1426,13 @@ export const api = {
     }
 
     if (type === 'part_wise') {
-      return { data: localStore.getStockPartWise(ws), isLive: false };
+      return { data: localStore.getStockPartWise(ws, params.from_date, params.to_date), isLive: false };
     } else if (type === 'party_wise') {
-      return { data: localStore.getStockPartyWise(ws), isLive: false };
+      return { data: localStore.getStockPartyWise(ws, params.from_date, params.to_date), isLive: false };
     } else if (type === 'matrix') {
-      return { data: localStore.getMatrix(params.party_id, params.part_id, ws), isLive: false };
+      return { data: localStore.getMatrix(params.party_id, params.part_id, ws, params.from_date, params.to_date), isLive: false };
     } else if (type === 'ledger') {
-      const resLedger = localStore.getLedger(params.party_id, params.part_id, ws);
+      const resLedger = localStore.getLedger(params.party_id, params.part_id, ws, params.from_date, params.to_date);
       return { data: resLedger.data, current_balance: resLedger.current_balance, isLive: false };
     }
   }
