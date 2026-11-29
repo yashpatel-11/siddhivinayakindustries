@@ -31,11 +31,11 @@ export default function Dashboard({
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-6 text-white shadow-lg border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2">
-            <span className="bg-sky-500/20 text-sky-300 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-sky-400/30">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="bg-sky-500/20 text-sky-300 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-sky-400/30 whitespace-nowrap">
               {currentWorkshop === 'gayatri' ? 'Gayatri Industries' : 'Siddhivinayak Industries'}
             </span>
-            <span className="text-slate-400 text-xs">CNC Machine Shop • Rule 55 CGST</span>
+            <span className="text-slate-400 text-xs whitespace-nowrap">CNC Machine Shop • Rule 55 CGST</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">
             {currentWorkshop === 'gayatri' ? 'Gayatri Industries' : 'Siddhivinayak Industries'} Stock & Operations

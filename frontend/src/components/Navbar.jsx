@@ -72,15 +72,14 @@ export default function Navbar({
           <button
             type="button"
             onClick={() => setActiveTab('dashboard')}
-            className="flex items-center space-x-2.5 cursor-pointer min-w-0 text-left focus:outline-none"
+            className="flex items-center space-x-2.5 cursor-pointer min-w-0 text-left focus:outline-none shrink-0 sm:shrink"
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-500 flex items-center justify-center font-bold text-sm sm:text-base text-white shadow-md shadow-sky-900/30 shrink-0">
               {activeWorkshopObj.code}
             </div>
-            <div className="min-w-0">
-              <div className="font-bold text-sm sm:text-base lg:text-lg tracking-tight text-white flex items-center gap-2 whitespace-nowrap">
-                <span className="sm:hidden truncate">{activeWorkshopObj.shortName}</span>
-                <span className="hidden sm:inline truncate">{activeWorkshopObj.name}</span>
+            <div className="hidden sm:block min-w-0">
+              <div className="font-bold text-base lg:text-lg tracking-tight text-white truncate">
+                {activeWorkshopObj.name}
               </div>
               <div className="hidden md:block text-[11px] text-slate-400 -mt-0.5 whitespace-nowrap">
                 Challan & Stock Management System
@@ -89,15 +88,15 @@ export default function Navbar({
           </button>
 
           {/* Top-Right Controls: Workshop Selector, Cloud DB, Backup & Lock */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
+          <div className="flex items-center space-x-1.5 sm:space-x-2.5 min-w-0">
             
             {/* Workshop Selector */}
-            <div className="flex items-center space-x-1.5 bg-slate-800/95 hover:bg-slate-800 border border-sky-500/50 rounded-lg px-2 sm:px-2.5 py-1.5 shadow-sm transition">
+            <div className="flex items-center space-x-1.5 bg-slate-800/95 hover:bg-slate-800 border border-sky-500/50 rounded-lg px-2 sm:px-2.5 py-1.5 shadow-sm transition min-w-0 overflow-hidden">
               <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" />
               <select
                 value={selectedWorkshopValue}
                 onChange={(e) => onWorkshopChange && onWorkshopChange(e.target.value)}
-                className="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer pr-0.5 max-w-[110px] sm:max-w-none truncate"
+                className="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer w-[132px] sm:w-auto truncate"
                 title="Switch Active Workshop"
               >
                 <option value="siddhivinayak" className="bg-slate-900 text-white font-medium">1. Siddhivinayak Industries</option>
@@ -155,7 +154,7 @@ export default function Navbar({
         </div>
 
         {/* Row 2: Dedicated Single-Line Navigation Bar (All Viewports) */}
-        <nav className="flex items-center space-x-1 sm:space-x-1.5 py-2 border-t border-slate-800/80 overflow-x-auto snap-x">
+        <nav className="flex items-center space-x-1 sm:space-x-1.5 py-2 border-t border-slate-800/80 overflow-x-auto no-scrollbar snap-x">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
