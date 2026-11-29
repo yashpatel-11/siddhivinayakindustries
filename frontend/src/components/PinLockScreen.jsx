@@ -146,7 +146,7 @@ export default function PinLockScreen({ onUnlock }) {
               key={digit}
               type="button"
               onClick={() => handleDigit(digit)}
-              className="h-12 rounded-xl bg-slate-800/80 hover:bg-slate-750 active:bg-sky-600/30 text-white font-mono font-semibold text-lg border border-slate-700/50 hover:border-slate-600 transition flex items-center justify-center"
+              className="h-12 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:bg-sky-600/30 text-white font-mono font-semibold text-lg border border-slate-700/50 hover:border-slate-500 transition flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
               {digit}
             </button>
@@ -163,7 +163,7 @@ export default function PinLockScreen({ onUnlock }) {
           <button
             type="button"
             onClick={() => handleDigit('0')}
-            className="h-12 rounded-xl bg-slate-800/80 hover:bg-slate-750 active:bg-sky-600/30 text-white font-mono font-semibold text-lg border border-slate-700/50 hover:border-slate-600 transition flex items-center justify-center"
+            className="h-12 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:bg-sky-600/30 text-white font-mono font-semibold text-lg border border-slate-700/50 hover:border-slate-500 transition flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
           >
             0
           </button>

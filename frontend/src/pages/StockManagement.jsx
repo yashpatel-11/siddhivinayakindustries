@@ -221,10 +221,10 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
     <div className="space-y-6">
       
       {/* Top Header & Sub-Tabs Navigation */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
                 {currentWorkshop === 'gayatri' ? 'Gayatri Industries' : 'Siddhivinayak Industries'}
               </span>
@@ -241,88 +241,88 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => handleExportPartyWiseExcel()}
-              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-medium shadow-sm transition"
+              className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-xs font-medium shadow-sm transition whitespace-nowrap cursor-pointer"
               title="Download stock report party-wise in Excel (.xlsx)"
             >
-              <FileSpreadsheet className="w-4 h-4" />
+              <FileSpreadsheet className="w-4 h-4 shrink-0" />
               <span>Export Party-wise Excel</span>
             </button>
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-medium transition"
+              className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-medium transition whitespace-nowrap cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <Download className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span>Export CSV</span>
             </button>
             <button
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-medium transition no-print"
+              className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg text-xs font-medium transition no-print whitespace-nowrap cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5 text-slate-500" />
+              <Printer className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span>Print</span>
             </button>
           </div>
         </div>
 
         {/* Sub-Tabs Selector */}
-        <div className="flex overflow-x-auto gap-2 pt-4">
+        <div className="flex overflow-x-auto gap-2 pt-4 pb-1 snap-x">
           <button
             onClick={() => setSubTab('part_wise')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all shrink-0 snap-start cursor-pointer ${
               subTab === 'part_wise'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                : 'text-slate-600 bg-slate-50 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Boxes className="w-4 h-4" />
+            <Boxes className="w-4 h-4 shrink-0" />
             <span>Part-wise Stock</span>
           </button>
 
           <button
             onClick={() => setSubTab('party_wise')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all shrink-0 snap-start cursor-pointer ${
               subTab === 'party_wise'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                : 'text-slate-600 bg-slate-50 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Users className="w-4 h-4" />
+            <Users className="w-4 h-4 shrink-0" />
             <span>Party-wise Stock</span>
           </button>
 
           <button
             onClick={() => setSubTab('date_wise')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all shrink-0 snap-start cursor-pointer ${
               subTab === 'date_wise'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                : 'text-slate-600 bg-slate-50 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Calendar className="w-4 h-4" />
+            <Calendar className="w-4 h-4 shrink-0" />
             <span>Date-wise Dispatch</span>
           </button>
 
           <button
             onClick={() => setSubTab('matrix')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all shrink-0 snap-start cursor-pointer ${
               subTab === 'matrix'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                : 'text-slate-600 bg-slate-50 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-4 h-4 shrink-0" />
             <span>Cross Matrix</span>
           </button>
 
           <button
             onClick={() => setSubTab('ledger')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-all shrink-0 snap-start cursor-pointer ${
               subTab === 'ledger'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                : 'text-slate-600 bg-slate-50 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <History className="w-4 h-4" />
+            <History className="w-4 h-4 shrink-0" />
             <span>Transaction Ledger</span>
           </button>
         </div>
@@ -464,7 +464,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
       {subTab === 'part_wise' && (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50/50">
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50/50">
               <div>
                 <span className="font-semibold text-slate-900 text-sm">
                   Part-wise Inventory Summary ({filteredPartWise.length} Components)
@@ -476,18 +476,108 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
 
               <button
                 onClick={() => handleExportPartyWiseExcel()}
-                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition"
+                className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition whitespace-nowrap cursor-pointer"
                 title="Download complete stock breakdown by party/customer as Excel (.xlsx)"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
                 <span>Export Party-wise Excel</span>
               </button>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className={`md:hidden divide-y divide-slate-100 ${loading ? 'opacity-60' : ''}`}>
+              {filteredPartWise.length > 0 ? (
+                filteredPartWise.map((part) => {
+                  const stock = Number(part.current_stock || 0);
+                  const inQty = Number(part.total_inward || 0);
+                  const outQty = Number(part.total_outward || 0);
+                  const mRej = Number(part.total_machine_rejection || 0);
+                  const fRej = Number(part.total_forging_rejection || 0);
+                  const isPositive = stock > 0;
+                  const unit = part.unit || 'NOS';
+
+                  return (
+                    <div key={part.part_id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-slate-900 font-mono text-sm truncate">{part.part_no}</div>
+                          <div className="text-xs text-slate-500 line-clamp-1">{part.description}</div>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className="px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded font-mono text-[10px] font-medium">{part.grade || '-'}</span>
+                            <span className="text-[10px] font-mono text-slate-400">HSN {part.hsn_code || '73261910'}</span>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Stock</div>
+                          <div className={`text-lg font-bold font-mono tabular-nums whitespace-nowrap ${isPositive ? 'text-slate-900' : 'text-slate-400'}`}>
+                            {stock.toLocaleString()} <span className="text-[11px] font-sans font-normal text-slate-500">{unit}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1.5 text-center bg-slate-50 rounded-xl p-2 text-xs">
+                        <div>
+                          <div className="text-[10px] text-slate-500">Inward</div>
+                          <div className="font-mono font-semibold text-emerald-700 tabular-nums">+{inQty.toLocaleString()}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500">Dispatched</div>
+                          <div className="font-mono font-semibold text-indigo-700 tabular-nums">-{outQty.toLocaleString()}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500">M/C Rej</div>
+                          <div className="font-mono font-medium text-amber-700 tabular-nums">{mRej > 0 ? `-${mRej.toLocaleString()}` : '0'}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500">Forg Rej</div>
+                          <div className="font-mono font-medium text-rose-700 tabular-nums">{fRej > 0 ? `-${fRej.toLocaleString()}` : '0'}</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        {isPositive ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                            In Stock ({part.parties_count || 1} Party)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 whitespace-nowrap">
+                            Balanced / Nil
+                          </span>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => handleExportPartyWiseExcel(part.part_no)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition whitespace-nowrap"
+                          >
+                            <FileSpreadsheet className="w-3.5 h-3.5" />
+                            <span>Excel</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedPartId(part.part_id);
+                              setSubTab('ledger');
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition whitespace-nowrap"
+                          >
+                            <span>Ledger</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="py-8 text-center text-slate-400 text-sm">
+                  {loading ? 'Loading stock data...' : 'No parts matching search criteria.'}
+                </div>
+              )}
+            </div>
+
+            <div className={`hidden md:block overflow-x-auto ${loading ? 'opacity-60 transition-opacity' : ''}`}>
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                  <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200 whitespace-nowrap">
                     <th className="py-3 px-4">Part Number & Details</th>
                     <th className="py-3 px-4 text-center">Grade</th>
                     <th className="py-3 px-4 text-center">HSN Code</th>
@@ -513,36 +603,36 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                       return (
                         <tr key={part.part_id} className="hover:bg-slate-50/80 transition">
                           <td className="py-3.5 px-4">
-                            <div className="font-semibold text-slate-900 font-mono text-sm">{part.part_no}</div>
+                            <div className="font-semibold text-slate-900 font-mono text-sm whitespace-nowrap">{part.part_no}</div>
                             <div className="text-xs text-slate-500">{part.description}</div>
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono text-xs">
+                          <td className="py-3.5 px-4 text-center font-mono text-xs whitespace-nowrap">
                             <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded font-medium">
                               {part.grade || '-'}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600">
+                          <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600 whitespace-nowrap">
                             {part.hsn_code || '73261910'}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono text-emerald-700 font-medium tabular-nums">
+                          <td className="py-3.5 px-4 text-right font-mono text-emerald-700 font-medium tabular-nums whitespace-nowrap">
                             +{inQty.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono text-indigo-700 font-medium tabular-nums">
+                          <td className="py-3.5 px-4 text-right font-mono text-indigo-700 font-medium tabular-nums whitespace-nowrap">
                             -{outQty.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono text-amber-700 tabular-nums">
+                          <td className="py-3.5 px-4 text-right font-mono text-amber-700 tabular-nums whitespace-nowrap">
                             {mRej > 0 ? `-${mRej.toLocaleString()}` : '0'}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono text-rose-700 tabular-nums">
+                          <td className="py-3.5 px-4 text-right font-mono text-rose-700 tabular-nums whitespace-nowrap">
                             {fRej > 0 ? `-${fRej.toLocaleString()}` : '0'}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono font-bold text-sm tabular-nums">
+                          <td className="py-3.5 px-4 text-right font-mono font-bold text-sm tabular-nums whitespace-nowrap">
                             <span className={isPositive ? 'text-slate-900' : 'text-slate-400'}>
                               {stock.toLocaleString()}
                             </span>
                             <span className="text-xs font-sans text-slate-500 font-normal ml-1">{part.unit || 'NOS'}</span>
                           </td>
-                          <td className="py-3.5 px-4 text-center">
+                          <td className="py-3.5 px-4 text-center whitespace-nowrap">
                             {isPositive ? (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 In Stock ({part.parties_count || 1} Party)
@@ -553,11 +643,11 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-center">
+                          <td className="py-3.5 px-4 text-center whitespace-nowrap">
                             <div className="flex items-center justify-center space-x-1.5">
                               <button
                                 onClick={() => handleExportPartyWiseExcel(part.part_no)}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition cursor-pointer"
                                 title={`Download party-wise breakdown Excel for ${part.part_no}`}
                               >
                                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
@@ -568,7 +658,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                                   setSelectedPartId(part.part_id);
                                   setSubTab('ledger');
                                 }}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-2 py-1 rounded-lg transition"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-2 py-1 rounded-lg transition cursor-pointer"
                               >
                                 <span>Ledger</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -581,7 +671,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                   ) : (
                     <tr>
                       <td colSpan="10" className="py-8 text-center text-slate-400 text-sm">
-                        No parts matching search criteria.
+                        {loading ? 'Loading stock data...' : 'No parts matching search criteria.'}
                       </td>
                     </tr>
                   )}
@@ -604,26 +694,26 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                 <div key={party.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                   
                   {/* Party Banner */}
-                  <div className="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-sky-400 bg-sky-950 px-2.5 py-0.5 rounded border border-sky-800">
+                  <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-sky-400 bg-sky-950 px-2.5 py-0.5 rounded border border-sky-800 whitespace-nowrap">
                           Jobwork Client
                         </span>
                         {party.gstin && (
                           <span className="text-xs font-mono text-slate-300">GSTIN: {party.gstin}</span>
                         )}
                       </div>
-                      <h2 className="text-lg font-bold text-white mt-1">{party.name}</h2>
-                      <p className="text-xs text-slate-400 truncate max-w-xl">{party.address}</p>
+                      <h2 className="text-base sm:text-lg font-bold text-white mt-1">{party.name}</h2>
+                      <p className="text-xs text-slate-400 line-clamp-2 max-w-xl" title={party.address}>{party.address}</p>
                     </div>
 
-                    <div className="flex items-center space-x-4">
-                      <div className="text-right">
-                        <div className="text-xs text-slate-400 uppercase tracking-wider font-medium">
+                    <div className="flex items-center justify-between lg:justify-end gap-4 w-full lg:w-auto pt-2 lg:pt-0 border-t border-slate-700/60 lg:border-t-0">
+                      <div className="lg:text-right">
+                        <div className="text-[11px] text-slate-400 uppercase tracking-wider font-medium">
                           Total Floor Stock
                         </div>
-                        <div className="text-2xl font-bold font-mono tabular-nums text-sky-300">
+                        <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-sky-300 whitespace-nowrap">
                           {totalStock.toLocaleString()}
                           <span className="text-xs font-sans font-normal text-slate-300 ml-1">NOS</span>
                         </div>
@@ -634,20 +724,20 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                           openCreate: true,
                           party_id: party.id
                         })}
-                        className="bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm inline-flex items-center gap-1"
+                        className="bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm inline-flex items-center gap-1 whitespace-nowrap cursor-pointer shrink-0"
                       >
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                         <span>Create Outward Dispatch</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Components List for this party */}
-                  <div className="p-4 overflow-x-auto">
+                  <div className="p-3 sm:p-4 overflow-x-auto">
                     {parts.length > 0 ? (
                       <table className="w-full text-left text-sm border-collapse">
                         <thead>
-                          <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase bg-slate-50/50">
+                          <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase bg-slate-50/50 whitespace-nowrap">
                             <th className="py-2.5 px-3">Part Number</th>
                             <th className="py-2.5 px-3">Description</th>
                             <th className="py-2.5 px-3 text-center">Grade</th>
@@ -670,21 +760,21 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                             return (
                               <React.Fragment key={idx}>
                                 <tr className="hover:bg-slate-50 transition">
-                                  <td className="py-3 px-3 font-semibold font-mono text-slate-900">{pt.part_no}</td>
-                                  <td className="py-3 px-3 text-slate-600 text-xs">{pt.description}</td>
-                                  <td className="py-3 px-3 text-center font-mono text-xs text-slate-700">{pt.grade || '-'}</td>
-                                  <td className="py-3 px-3 text-right font-mono text-emerald-700 tabular-nums">+{Number(pt.inward_qty).toLocaleString()}</td>
-                                  <td className="py-3 px-3 text-right font-mono text-indigo-700 tabular-nums">-{Number(pt.outward_qty).toLocaleString()}</td>
-                                  <td className="py-3 px-3 text-right font-mono text-amber-700 tabular-nums">{Number(pt.machine_rej_qty || 0) > 0 ? `-${Number(pt.machine_rej_qty).toLocaleString()}` : '0'}</td>
-                                  <td className="py-3 px-3 text-right font-mono text-rose-700 tabular-nums">{Number(pt.forging_rej_qty || 0) > 0 ? `-${Number(pt.forging_rej_qty).toLocaleString()}` : '0'}</td>
-                                  <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 tabular-nums">
+                                  <td className="py-3 px-3 font-semibold font-mono text-slate-900 whitespace-nowrap">{pt.part_no}</td>
+                                  <td className="py-3 px-3 text-slate-600 text-xs min-w-[140px]">{pt.description}</td>
+                                  <td className="py-3 px-3 text-center font-mono text-xs text-slate-700 whitespace-nowrap">{pt.grade || '-'}</td>
+                                  <td className="py-3 px-3 text-right font-mono text-emerald-700 tabular-nums whitespace-nowrap">+{Number(pt.inward_qty).toLocaleString()}</td>
+                                  <td className="py-3 px-3 text-right font-mono text-indigo-700 tabular-nums whitespace-nowrap">-{Number(pt.outward_qty).toLocaleString()}</td>
+                                  <td className="py-3 px-3 text-right font-mono text-amber-700 tabular-nums whitespace-nowrap">{Number(pt.machine_rej_qty || 0) > 0 ? `-${Number(pt.machine_rej_qty).toLocaleString()}` : '0'}</td>
+                                  <td className="py-3 px-3 text-right font-mono text-rose-700 tabular-nums whitespace-nowrap">{Number(pt.forging_rej_qty || 0) > 0 ? `-${Number(pt.forging_rej_qty).toLocaleString()}` : '0'}</td>
+                                  <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
                                     {cur.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{pt.unit || 'NOS'}</span>
                                   </td>
-                                  <td className="py-3 px-3 text-center">
+                                  <td className="py-3 px-3 text-center whitespace-nowrap">
                                     <div className="flex items-center justify-center space-x-1.5">
                                       <button
                                         onClick={() => togglePartLots(party.id, pt.part_id)}
-                                        className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1"
+                                        className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1 cursor-pointer"
                                         title="View Inward Challan lots for this component"
                                       >
                                         <span>Challans</span>
@@ -698,7 +788,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                                             part_id: pt.part_id,
                                             quantity: cur
                                           })}
-                                          className="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium px-2.5 py-1 rounded-lg transition"
+                                          className="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium px-2.5 py-1 rounded-lg transition cursor-pointer"
                                         >
                                           Dispatch
                                         </button>
@@ -812,7 +902,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
       {/* ==================== VIEW 2.5: DATE-WISE PART DISPATCH ==================== */}
       {subTab === 'date_wise' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-slate-50/50">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-slate-50/50">
             <div>
               <span className="font-semibold text-slate-900 text-sm">
                 Part-wise Dispatch & Rejection Summary ({filteredDateWiseParts.length} Parts)
@@ -825,10 +915,94 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className={`md:hidden divide-y divide-slate-100 ${loading ? 'opacity-60' : ''}`}>
+            {filteredDateWiseParts.length > 0 ? (
+              <>
+                {filteredDateWiseParts.map((part) => {
+                  const outQty = Number(part.total_outward || 0);
+                  const mRej = Number(part.total_machine_rejection || 0);
+                  const fRej = Number(part.total_forging_rejection || 0);
+                  const rowSum = outQty + mRej + fRej;
+                  const unit = part.unit || 'NOS';
+
+                  return (
+                    <div key={part.part_id} className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-slate-900 font-mono text-sm truncate">{part.part_no}</div>
+                          <div className="text-xs text-slate-500 line-clamp-1">{part.description}</div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded font-mono text-[11px] font-medium">
+                            {part.grade || '-'}
+                          </span>
+                          <button
+                            onClick={() => {
+                              setSelectedPartId(part.part_id);
+                              setSubTab('ledger');
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-1 rounded-lg transition"
+                          >
+                            <span>Ledger</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1.5 text-center bg-slate-50 rounded-xl p-2 text-xs">
+                        <div>
+                          <div className="text-[10px] text-slate-500">Dispatch</div>
+                          <div className="font-mono font-semibold text-indigo-700 tabular-nums">{outQty.toLocaleString()}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500">M/C Rej</div>
+                          <div className="font-mono font-medium text-amber-700 tabular-nums">{mRej.toLocaleString()}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500">Forg Rej</div>
+                          <div className="font-mono font-medium text-rose-700 tabular-nums">{fRej.toLocaleString()}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500">Total Sum</div>
+                          <div className="font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                            {rowSum.toLocaleString()} <span className="text-[10px] font-sans font-normal text-slate-500">{unit}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="p-4 bg-slate-100/90 border-t-2 border-slate-200 grid grid-cols-4 gap-2 text-center text-xs font-bold">
+                  <div>
+                    <div className="text-[10px] text-slate-500 font-medium">Disp Sum</div>
+                    <div className="font-mono text-indigo-800 tabular-nums">{periodTotals.dispatch.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-500 font-medium">M/C Rej</div>
+                    <div className="font-mono text-amber-800 tabular-nums">{periodTotals.mRej.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-500 font-medium">Forg Rej</div>
+                    <div className="font-mono text-rose-800 tabular-nums">{periodTotals.fRej.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-500 font-medium">Grand Sum</div>
+                    <div className="font-mono text-emerald-700 tabular-nums">{totalOutwardSum.toLocaleString()}</div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="py-8 text-center text-slate-400 text-sm">
+                {loading ? 'Loading dispatch summary...' : 'No dispatches or rejections found for the selected date range.'}
+              </div>
+            )}
+          </div>
+
+          <div className={`hidden md:block overflow-x-auto ${loading ? 'opacity-60 transition-opacity' : ''}`}>
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200 whitespace-nowrap">
                   <th className="py-3 px-4">Part Number & Details</th>
                   <th className="py-3 px-4 text-center">Grade</th>
                   <th className="py-3 px-4 text-right">Dispatch Qty</th>
@@ -849,33 +1023,33 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                     return (
                       <tr key={part.part_id} className="hover:bg-slate-50/80 transition">
                         <td className="py-3.5 px-4">
-                          <div className="font-semibold text-slate-900 font-mono text-sm">{part.part_no}</div>
+                          <div className="font-semibold text-slate-900 font-mono text-sm whitespace-nowrap">{part.part_no}</div>
                           <div className="text-xs text-slate-500">{part.description}</div>
                         </td>
-                        <td className="py-3.5 px-4 text-center font-mono text-xs">
+                        <td className="py-3.5 px-4 text-center font-mono text-xs whitespace-nowrap">
                           <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded font-medium">
                             {part.grade || '-'}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-indigo-700 font-semibold tabular-nums">
+                        <td className="py-3.5 px-4 text-right font-mono text-indigo-700 font-semibold tabular-nums whitespace-nowrap">
                           {outQty.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-amber-700 font-medium tabular-nums">
+                        <td className="py-3.5 px-4 text-right font-mono text-amber-700 font-medium tabular-nums whitespace-nowrap">
                           {mRej.toLocaleString()}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-rose-700 font-medium tabular-nums">
+                        <td className="py-3.5 px-4 text-right font-mono text-rose-700 font-medium tabular-nums whitespace-nowrap">
                           {fRej.toLocaleString()}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums">
+                        <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums whitespace-nowrap">
                           {rowSum.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
                         </td>
-                        <td className="py-3.5 px-4 text-center">
+                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
                           <button
                             onClick={() => {
                               setSelectedPartId(part.part_id);
                               setSubTab('ledger');
                             }}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-800 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-lg transition cursor-pointer"
                           >
                             <span>Ledger</span>
                             <ExternalLink className="w-3 h-3" />
@@ -887,7 +1061,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                 ) : (
                   <tr>
                     <td colSpan="7" className="py-8 text-center text-slate-400 text-sm">
-                      No dispatches or rejections found for the selected date range.
+                      {loading ? 'Loading dispatch summary...' : 'No dispatches or rejections found for the selected date range.'}
                     </td>
                   </tr>
                 )}
@@ -898,16 +1072,16 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                     <td colSpan="2" className="py-3 px-4 text-right uppercase tracking-wider text-slate-700">
                       Total Sum ({filteredDateWiseParts.length} Parts):
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-indigo-800 tabular-nums text-sm">
+                    <td className="py-3 px-4 text-right font-mono text-indigo-800 tabular-nums text-sm whitespace-nowrap">
                       {periodTotals.dispatch.toLocaleString()}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-amber-800 tabular-nums text-sm">
+                    <td className="py-3 px-4 text-right font-mono text-amber-800 tabular-nums text-sm whitespace-nowrap">
                       {periodTotals.mRej.toLocaleString()}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-rose-800 tabular-nums text-sm">
+                    <td className="py-3 px-4 text-right font-mono text-rose-800 tabular-nums text-sm whitespace-nowrap">
                       {periodTotals.fRej.toLocaleString()}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-emerald-700 tabular-nums text-sm">
+                    <td className="py-3 px-4 text-right font-mono text-emerald-700 tabular-nums text-sm whitespace-nowrap">
                       {totalOutwardSum.toLocaleString()} <span className="text-xs font-sans font-normal text-slate-500">NOS</span>
                     </td>
                     <td></td>
@@ -922,7 +1096,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
       {/* ==================== VIEW 3: CROSS MATRIX ==================== */}
       {subTab === 'matrix' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+          <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50">
             <span className="font-semibold text-slate-800 text-sm">
               Party × Part Cross Stock Matrix ({matrixData.length} records)
             </span>
@@ -931,10 +1105,10 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className={`overflow-x-auto ${loading ? 'opacity-60 transition-opacity' : ''}`}>
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200 whitespace-nowrap">
                   <th className="py-3 px-4">Party / Customer Name</th>
                   <th className="py-3 px-4">Part No & Description</th>
                   <th className="py-3 px-4 text-center">Grade</th>
@@ -951,15 +1125,15 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                     <tr key={idx} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-4 font-medium text-slate-900">{row.party_name}</td>
                       <td className="py-3.5 px-4">
-                        <div className="font-mono font-semibold text-slate-900">{row.part_no}</div>
+                        <div className="font-mono font-semibold text-slate-900 whitespace-nowrap">{row.part_no}</div>
                         <div className="text-xs text-slate-500">{row.part_description}</div>
                       </td>
-                      <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600">{row.grade || '-'}</td>
-                      <td className="py-3.5 px-4 text-right font-mono text-emerald-700 tabular-nums">+{Number(row.total_inward).toLocaleString()}</td>
-                      <td className="py-3.5 px-4 text-right font-mono text-indigo-700 tabular-nums">-{Number(row.total_outward).toLocaleString()}</td>
-                      <td className="py-3.5 px-4 text-right font-mono text-amber-700 tabular-nums">{Number(row.total_machine_rejection || 0) > 0 ? `-${Number(row.total_machine_rejection).toLocaleString()}` : '0'}</td>
-                      <td className="py-3.5 px-4 text-right font-mono text-rose-700 tabular-nums">{Number(row.total_forging_rejection || 0) > 0 ? `-${Number(row.total_forging_rejection).toLocaleString()}` : '0'}</td>
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums">
+                      <td className="py-3.5 px-4 text-center font-mono text-xs text-slate-600 whitespace-nowrap">{row.grade || '-'}</td>
+                      <td className="py-3.5 px-4 text-right font-mono text-emerald-700 tabular-nums whitespace-nowrap">+{Number(row.total_inward).toLocaleString()}</td>
+                      <td className="py-3.5 px-4 text-right font-mono text-indigo-700 tabular-nums whitespace-nowrap">-{Number(row.total_outward).toLocaleString()}</td>
+                      <td className="py-3.5 px-4 text-right font-mono text-amber-700 tabular-nums whitespace-nowrap">{Number(row.total_machine_rejection || 0) > 0 ? `-${Number(row.total_machine_rejection).toLocaleString()}` : '0'}</td>
+                      <td className="py-3.5 px-4 text-right font-mono text-rose-700 tabular-nums whitespace-nowrap">{Number(row.total_forging_rejection || 0) > 0 ? `-${Number(row.total_forging_rejection).toLocaleString()}` : '0'}</td>
+                      <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums whitespace-nowrap">
                         {Number(row.current_stock).toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{row.unit || 'NOS'}</span>
                       </td>
                     </tr>
@@ -967,7 +1141,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                 ) : (
                   <tr>
                     <td colSpan="8" className="py-8 text-center text-slate-400 text-sm">
-                      No stock records match the selected filter.
+                      {loading ? 'Loading cross matrix...' : 'No stock records match the selected filter.'}
                     </td>
                   </tr>
                 )}
@@ -981,27 +1155,27 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
       {subTab === 'ledger' && (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50">
               <div>
                 <span className="font-semibold text-slate-800 text-sm">
                   Chronological Transaction Ledger
                 </span>
-                <span className="text-xs text-slate-500 ml-2">
+                <span className="text-xs text-slate-500 block sm:inline sm:ml-2">
                   (Inwards +, Outwards -, with Running Floor Balance)
                 </span>
               </div>
               <div className="flex items-center space-x-2">
                 <span className="text-xs text-slate-500 font-medium">Net Balance:</span>
-                <span className="text-base font-bold font-mono text-slate-900 tabular-nums">
+                <span className="text-base font-bold font-mono text-slate-900 tabular-nums whitespace-nowrap">
                   {Number(ledgerData.current_balance || 0).toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">NOS</span>
                 </span>
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className={`overflow-x-auto ${loading ? 'opacity-60 transition-opacity' : ''}`}>
               <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                  <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200 whitespace-nowrap">
                     <th className="py-3 px-4">Date</th>
                     <th className="py-3 px-4">Type</th>
                     <th className="py-3 px-4">Challan No</th>
@@ -1021,34 +1195,34 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                       const isIn = tx.doc_type === 'INWARD';
                       return (
                         <tr key={idx} className="hover:bg-slate-50/80 font-mono text-xs">
-                          <td className="py-3 px-4 text-slate-700">{tx.challan_date}</td>
-                          <td className="py-3 px-4">
+                          <td className="py-3 px-4 text-slate-700 whitespace-nowrap">{tx.challan_date}</td>
+                          <td className="py-3 px-4 whitespace-nowrap">
                             <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
                               isIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                             }`}>
                               {isIn ? '+ INWARD' : '- OUTWARD'}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-semibold text-slate-900">#{tx.challan_no}</td>
+                          <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">#{tx.challan_no}</td>
                           <td className="py-3 px-4 font-sans font-medium text-slate-800">{tx.party_name}</td>
-                          <td className="py-3 px-4 font-semibold text-slate-900">{tx.part_no}</td>
+                          <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">{tx.part_no}</td>
                           <td className="py-3 px-4 font-sans text-slate-500">
                             <div>{tx.process_name || 'Jobwork'}</div>
                             {tx.vehicle_no && <div className="text-[10px] text-slate-400">Veh: {tx.vehicle_no}</div>}
                           </td>
-                          <td className="py-3 px-4 text-right text-emerald-700 font-semibold tabular-nums">
+                          <td className="py-3 px-4 text-right text-emerald-700 font-semibold tabular-nums whitespace-nowrap">
                             {tx.qty_in > 0 ? `+${Number(tx.qty_in).toLocaleString()}` : '-'}
                           </td>
-                          <td className="py-3 px-4 text-right text-indigo-700 font-semibold tabular-nums">
+                          <td className="py-3 px-4 text-right text-indigo-700 font-semibold tabular-nums whitespace-nowrap">
                             {tx.qty_out > 0 ? `-${Number(tx.qty_out).toLocaleString()}` : '-'}
                           </td>
-                          <td className="py-3 px-4 text-right text-amber-700 tabular-nums">
+                          <td className="py-3 px-4 text-right text-amber-700 tabular-nums whitespace-nowrap">
                             {Number(tx.qty_machine_rej || 0) > 0 ? `-${Number(tx.qty_machine_rej).toLocaleString()}` : '-'}
                           </td>
-                          <td className="py-3 px-4 text-right text-rose-700 tabular-nums">
+                          <td className="py-3 px-4 text-right text-rose-700 tabular-nums whitespace-nowrap">
                             {Number(tx.qty_forging_rej || 0) > 0 ? `-${Number(tx.qty_forging_rej).toLocaleString()}` : '-'}
                           </td>
-                          <td className="py-3 px-4 text-right font-bold text-slate-900 text-sm tabular-nums">
+                          <td className="py-3 px-4 text-right font-bold text-slate-900 text-sm tabular-nums whitespace-nowrap">
                             {Number(tx.running_balance).toLocaleString()}
                           </td>
                         </tr>
@@ -1057,7 +1231,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                   ) : (
                     <tr>
                       <td colSpan="11" className="py-8 text-center text-slate-400 text-sm">
-                        No transactions found for the selected party or part.
+                        {loading ? 'Loading transaction ledger...' : 'No transactions found for the selected party or part.'}
                       </td>
                     </tr>
                   )}

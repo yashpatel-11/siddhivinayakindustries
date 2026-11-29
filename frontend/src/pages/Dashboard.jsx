@@ -49,23 +49,23 @@ export default function Dashboard({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => onNavigate('inward', { openCreate: true })}
-            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium shadow-xs transition"
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium shadow-xs transition whitespace-nowrap cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Inward Challan</span>
           </button>
           <button
             onClick={() => onNavigate('outward', { openCreate: true })}
-            className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium shadow-xs transition"
+            className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium shadow-xs transition whitespace-nowrap cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Outward Challan</span>
           </button>
           <button
             onClick={() => onNavigate('stock')}
-            className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-700 transition"
+            className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-700 transition whitespace-nowrap cursor-pointer"
           >
-            <Boxes className="w-4 h-4 text-sky-400" />
+            <Boxes className="w-4 h-4 text-sky-400 shrink-0" />
             <span>Stock Ledger</span>
           </button>
         </div>
@@ -174,18 +174,18 @@ export default function Dashboard({
       </div>
 
       {/* Part Stock Overview & Breakdown */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Current Parts Stock on Floor</h2>
             <p className="text-xs text-slate-500">Live balance by component (Inward - Outward - Scrap)</p>
           </div>
           <button
             onClick={() => onNavigate('stock')}
-            className="flex items-center text-xs font-semibold text-sky-600 hover:text-sky-700"
+            className="inline-flex items-center text-xs font-semibold text-sky-600 hover:text-sky-700 whitespace-nowrap cursor-pointer self-start sm:self-auto"
           >
             <span>View Full Part & Party Breakdown</span>
-            <ChevronRight className="w-4 h-4 ml-0.5" />
+            <ChevronRight className="w-4 h-4 ml-0.5 shrink-0" />
           </button>
         </div>
 
@@ -197,19 +197,19 @@ export default function Dashboard({
               const pct = inward > 0 ? Math.min(100, Math.round((current / inward) * 100)) : 0;
               return (
                 <div key={idx} className="p-4 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="font-bold text-slate-900 text-sm">{part.part_no}</div>
-                      <div className="text-xs text-slate-600 truncate max-w-[180px]">{part.description}</div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 text-sm truncate">{part.part_no}</div>
+                      <div className="text-xs text-slate-600 truncate">{part.description}</div>
                     </div>
-                    <span className="text-[11px] font-mono px-2 py-0.5 bg-slate-200/80 text-slate-700 rounded font-semibold">
+                    <span className="text-[11px] font-mono px-2 py-0.5 bg-slate-200/80 text-slate-700 rounded font-semibold whitespace-nowrap shrink-0">
                       {part.grade || 'EN SERIES'}
                     </span>
                   </div>
 
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-2xl font-black text-slate-900">{current.toLocaleString()}</span>
-                    <span className="text-xs text-slate-500">In: {inward.toLocaleString()} | Out: {Number(part.outward_qty || 0).toLocaleString()}</span>
+                  <div className="mt-3 flex items-baseline justify-between gap-2">
+                    <span className="text-2xl font-black text-slate-900 tabular-nums">{current.toLocaleString()}</span>
+                    <span className="text-xs text-slate-500 whitespace-nowrap">In: {inward.toLocaleString()} | Out: {Number(part.outward_qty || 0).toLocaleString()}</span>
                   </div>
 
                   {/* Progress bar */}
@@ -225,7 +225,7 @@ export default function Dashboard({
               );
             })
           ) : (
-            <div className="col-span-3 text-center py-6 text-slate-400 text-sm">
+            <div className="col-span-full text-center py-6 text-slate-400 text-sm">
               No parts recorded yet. Click "+ Inward Challan" to begin.
             </div>
           )}
@@ -260,30 +260,30 @@ export default function Dashboard({
             <div className="divide-y divide-slate-100 mt-2">
               {recentInwards.length > 0 ? (
                 recentInwards.map((inv) => (
-                  <div key={inv.id} className="py-2.5 flex items-center justify-between hover:bg-slate-50 px-2 rounded-lg transition">
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        <span className="font-semibold text-sm text-slate-900 font-mono">#{inv.challan_no}</span>
-                        <span className="text-xs text-slate-300">•</span>
-                        <span className="text-xs font-medium text-slate-700">{inv.party_name}</span>
+                  <div key={inv.id} className="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg transition">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center space-x-2 min-w-0">
+                        <span className="font-semibold text-sm text-slate-900 font-mono shrink-0">#{inv.challan_no}</span>
+                        <span className="text-xs text-slate-300 shrink-0">•</span>
+                        <span className="text-xs font-medium text-slate-700 truncate">{inv.party_name}</span>
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
-                        <span>{inv.challan_date}</span>
+                      <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="whitespace-nowrap">{inv.challan_date}</span>
                         <span>•</span>
-                        <span className="text-emerald-700 font-medium">
+                        <span className="text-emerald-700 font-medium truncate">
                           {inv.process_required === 'BROACHING / CNC TURNING' ? 'CNC TURNING' : (inv.process_required || 'CNC TURNING')}
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-2.5 shrink-0">
                       <div className="text-right">
-                        <div className="font-bold text-sm text-slate-900 tabular-nums font-mono">{Number(inv.total_qty || 0).toLocaleString()} <span className="font-sans font-normal text-xs text-slate-400">NOS</span></div>
+                        <div className="font-bold text-sm text-slate-900 tabular-nums font-mono whitespace-nowrap">{Number(inv.total_qty || 0).toLocaleString()} <span className="font-sans font-normal text-xs text-slate-400">NOS</span></div>
                         <div className="text-xs text-slate-400">{inv.item_count || 1} item(s)</div>
                       </div>
                       <button
                         onClick={() => onViewChallan(inv, 'INWARD')}
-                        className="inline-flex items-center p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-xs transition"
+                        className="inline-flex items-center p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-xs transition cursor-pointer"
                         title="View / Print Challan"
                       >
                         <Eye className="w-4 h-4" />
@@ -323,17 +323,17 @@ export default function Dashboard({
             <div className="divide-y divide-slate-100 mt-2">
               {recentOutwards.length > 0 ? (
                 recentOutwards.map((out) => (
-                  <div key={out.id} className="py-2.5 flex items-center justify-between hover:bg-slate-50 px-2 rounded-lg transition">
-                    <div>
-                      <div className="flex items-center space-x-2">
-                        <span className="font-semibold text-sm text-slate-900 font-mono">#{out.challan_no}</span>
-                        <span className="text-xs text-slate-300">•</span>
-                        <span className="text-xs font-medium text-slate-700">{out.party_name}</span>
+                  <div key={out.id} className="py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50 px-2 rounded-lg transition">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center space-x-2 min-w-0">
+                        <span className="font-semibold text-sm text-slate-900 font-mono shrink-0">#{out.challan_no}</span>
+                        <span className="text-xs text-slate-300 shrink-0">•</span>
+                        <span className="text-xs font-medium text-slate-700 truncate">{out.party_name}</span>
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
-                        <span>{out.challan_date}</span>
+                      <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="whitespace-nowrap">{out.challan_date}</span>
                         <span>•</span>
-                        <span className="text-indigo-700 font-medium">
+                        <span className="text-indigo-700 font-medium truncate">
                           {(out.process_carried_out === 'BROACHING / CNC TURNING COMPLETED' || out.process_carried_out === 'BROACHING / CNC TURNING')
                             ? 'CNC TURNING'
                             : (out.process_carried_out || 'CNC TURNING')}
@@ -341,14 +341,14 @@ export default function Dashboard({
                       </div>
                     </div>
 
-                    <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-2.5 shrink-0">
                       <div className="text-right">
-                        <div className="font-bold text-sm text-slate-900 tabular-nums font-mono">{Number(out.total_qty || 0).toLocaleString()} <span className="font-sans font-normal text-xs text-slate-400">NOS</span></div>
+                        <div className="font-bold text-sm text-slate-900 tabular-nums font-mono whitespace-nowrap">{Number(out.total_qty || 0).toLocaleString()} <span className="font-sans font-normal text-xs text-slate-400">NOS</span></div>
                         <div className="text-xs text-slate-400">{out.item_count || 1} item(s)</div>
                       </div>
                       <button
                         onClick={() => onViewChallan(out, 'OUTWARD')}
-                        className="inline-flex items-center p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-xs transition"
+                        className="inline-flex items-center p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-xs transition cursor-pointer"
                         title="View / Print Challan"
                       >
                         <Eye className="w-4 h-4" />

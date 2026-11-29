@@ -137,7 +137,7 @@ export default function Parts({ onActionComplete, currentWorkshop = 'siddhivinay
       </div>
 
       {/* Search */}
-      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -148,17 +148,79 @@ export default function Parts({ onActionComplete, currentWorkshop = 'siddhivinay
             className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-500"
           />
         </div>
-        <div className="text-xs text-slate-500 hidden sm:block">
-          Total Parts: <span className="font-bold text-slate-800">{filteredParts.length}</span>
+        <div className="text-xs text-slate-500 flex items-center justify-between sm:justify-end">
+          <span>Total Parts: <span className="font-bold text-slate-800 tabular-nums">{filteredParts.length}</span></span>
         </div>
       </div>
 
-      {/* Parts Table */}
+      {/* Parts Table / Mobile Cards */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className={`md:hidden divide-y divide-slate-100 ${loading ? 'opacity-60' : ''}`}>
+          {filteredParts.length > 0 ? (
+            filteredParts.map((part) => {
+              const partId = part.id || part.part_id;
+              const curStock = Number(part.current_stock || 0);
+              const unit = part.unit || 'NOS';
+
+              return (
+                <div key={partId} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold font-mono text-slate-900 text-sm truncate">{part.part_no}</div>
+                      <div className="text-xs text-slate-500 line-clamp-1">{part.description}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Stock</div>
+                      <div className="font-mono font-bold text-slate-900 text-sm tabular-nums whitespace-nowrap">
+                        {curStock.toLocaleString()} <span className="text-[11px] font-sans text-slate-500 font-normal">{unit}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 bg-slate-50 rounded-lg px-2.5 py-1.5 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 bg-white border border-slate-200 text-slate-700 rounded font-mono font-medium">
+                        {part.grade || '-'}
+                      </span>
+                      <span className="font-mono text-slate-500">HSN {part.hsn_code || '73261910'}</span>
+                    </div>
+                    <span className="font-mono font-semibold text-slate-900 whitespace-nowrap">
+                      {part.default_rate ? `₹${Number(part.default_rate).toFixed(2)}` : '₹0.00'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1.5">
+                    <button
+                      onClick={() => handleOpenEdit(part)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      onClick={() => handleDelete(partId, part.part_no)}
+                      className="p-1.5 text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 rounded-lg transition"
+                      title="Delete Component"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="py-10 text-center text-slate-400 text-sm">
+              {loading ? 'Loading components...' : 'No components found. Click "Add Component" to add to catalog.'}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className={`hidden md:block overflow-x-auto ${loading ? 'opacity-60 transition-opacity' : ''}`}>
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+              <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200 whitespace-nowrap">
                 <th className="py-3 px-4">Part Number & Drawing</th>
                 <th className="py-3 px-4">Material Grade</th>
                 <th className="py-3 px-4">HSN Code</th>
@@ -177,44 +239,44 @@ export default function Parts({ onActionComplete, currentWorkshop = 'siddhivinay
                   return (
                     <tr key={partId} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold font-mono text-slate-900 text-sm">{part.part_no}</div>
+                        <div className="font-semibold font-mono text-slate-900 text-sm whitespace-nowrap">{part.part_no}</div>
                         <div className="text-xs text-slate-500">{part.description}</div>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono text-xs">
+                      <td className="py-3.5 px-4 font-mono text-xs whitespace-nowrap">
                         <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded font-medium">
                           {part.grade || '-'}
                         </span>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono text-xs text-slate-600">
+                      <td className="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
                         {part.hsn_code || '73261910'}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-mono text-slate-900 font-semibold tabular-nums">
+                      <td className="py-3.5 px-4 text-right font-mono text-slate-900 font-semibold tabular-nums whitespace-nowrap">
                         {part.default_rate ? `₹${Number(part.default_rate).toFixed(2)}` : '₹0.00'}
                       </td>
 
-                      <td className="py-3.5 px-4 text-center font-mono text-xs font-medium text-slate-600">
+                      <td className="py-3.5 px-4 text-center font-mono text-xs font-medium text-slate-600 whitespace-nowrap">
                         {part.unit || 'NOS'}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums">
+                      <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-900 text-sm tabular-nums whitespace-nowrap">
                         {curStock.toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">{part.unit || 'NOS'}</span>
                       </td>
 
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center space-x-1">
                           <button
                             onClick={() => handleOpenEdit(part)}
-                            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
                             title="Edit Component"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDelete(partId, part.part_no)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                             title="Delete Component"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -227,7 +289,7 @@ export default function Parts({ onActionComplete, currentWorkshop = 'siddhivinay
               ) : (
                 <tr>
                   <td colSpan="7" className="py-10 text-center text-slate-400 text-sm">
-                    No components found. Click "Add Component" to add to catalog.
+                    {loading ? 'Loading components...' : 'No components found. Click "Add Component" to add to catalog.'}
                   </td>
                 </tr>
               )}
@@ -238,19 +300,19 @@ export default function Parts({ onActionComplete, currentWorkshop = 'siddhivinay
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden flex flex-col max-h-[95vh] my-auto">
             
-            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
               <h3 className="font-bold text-lg">
                 {editingPart ? 'Edit Component' : 'Add Component Master'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4">
               {error && (
                 <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-lg text-xs flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />

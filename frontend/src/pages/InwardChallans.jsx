@@ -276,7 +276,7 @@ export default function InwardChallans({
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -287,17 +287,91 @@ export default function InwardChallans({
             className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
-        <div className="text-xs text-slate-500 hidden sm:block">
-          Total Challans: <span className="font-bold text-slate-800">{filteredChallans.length}</span>
+        <div className="text-xs text-slate-500 flex items-center justify-between sm:justify-end">
+          <span>Total Challans: <span className="font-bold text-slate-800 tabular-nums">{filteredChallans.length}</span></span>
         </div>
       </div>
 
-      {/* Challans Table */}
+      {/* Challans Table / Mobile Cards */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className={`md:hidden divide-y divide-slate-100 ${loading ? 'opacity-60' : ''}`}>
+          {filteredChallans.length > 0 ? (
+            filteredChallans.map((ch) => {
+              const partDisplay = ch.part_nos || (ch.items && ch.items.length > 0
+                ? Array.from(new Set(ch.items.map(it => it.part_no || it.part_description).filter(Boolean))).join(', ')
+                : (ch.part_no || '-'));
+              return (
+                <div key={ch.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold font-mono text-slate-900 text-sm">#{ch.challan_no}</span>
+                        <span className="text-xs text-slate-400 whitespace-nowrap">{ch.challan_date}</span>
+                      </div>
+                      <div className="font-medium text-slate-800 text-sm mt-0.5 truncate">{ch.party_name}</div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-mono font-bold text-slate-900 text-sm whitespace-nowrap tabular-nums">
+                        {Number(ch.total_quantity || 0).toLocaleString()} <span className="text-[11px] font-sans font-normal text-slate-500">NOS</span>
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-500 whitespace-nowrap">
+                        ₹{Number(ch.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 rounded-lg px-2.5 py-1.5">
+                    <span className="font-mono font-semibold text-slate-800 truncate max-w-[200px]">{partDisplay}</span>
+                    <span className="text-[11px] font-medium text-emerald-700 uppercase whitespace-nowrap">
+                      {ch.process_required === 'BROACHING / CNC TURNING' ? 'CNC TURNING' : (ch.process_required || 'CNC TURNING')}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-slate-400">{ch.total_items || ch.items?.length || 1} Item(s)</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={async () => {
+                          const full = await api.getInward(ch.id);
+                          onViewChallan(full.data || ch, 'INWARD');
+                        }}
+                        className="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Print</span>
+                      </button>
+                      <button
+                        onClick={() => handleOpenEdit(ch)}
+                        className="p-1.5 text-slate-500 hover:text-emerald-600 bg-slate-50 hover:bg-emerald-50 rounded-lg transition"
+                        title="Edit Challan"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(ch.id, ch.challan_no)}
+                        className="p-1.5 text-slate-500 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 rounded-lg transition"
+                        title="Delete Challan"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="py-10 text-center text-slate-400 text-sm">
+              {loading ? 'Loading inward challans...' : 'No inward challans found. Click "Create Inward Challan" to add one.'}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className={`hidden md:block overflow-x-auto ${loading ? 'opacity-60 transition-opacity' : ''}`}>
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+              <tr className="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200 whitespace-nowrap">
                 <th className="py-3 px-4">Challan No & Date</th>
                 <th className="py-3 px-4">Party / Material Supplier</th>
                 <th className="py-3 px-4">Part No</th>
@@ -311,7 +385,7 @@ export default function InwardChallans({
               {filteredChallans.length > 0 ? (
                 filteredChallans.map((ch) => (
                   <tr key={ch.id} className="hover:bg-slate-50/80 transition">
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="font-semibold font-mono text-slate-900 text-sm">#{ch.challan_no}</div>
                       <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3 h-3 text-slate-400" />
@@ -339,11 +413,11 @@ export default function InwardChallans({
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-xs font-medium text-slate-700 uppercase">
+                    <td className="py-3.5 px-4 text-xs font-medium text-slate-700 uppercase whitespace-nowrap">
                       {ch.process_required === 'BROACHING / CNC TURNING' ? 'CNC TURNING' : (ch.process_required || 'CNC TURNING')}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="font-mono font-semibold text-slate-900 tabular-nums">
                         {Number(ch.total_quantity || 0).toLocaleString()} <span className="text-xs font-sans text-slate-500 font-normal">NOS</span>
                       </div>
@@ -352,18 +426,18 @@ export default function InwardChallans({
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-mono text-slate-900 font-semibold tabular-nums">
+                    <td className="py-3.5 px-4 text-right font-mono text-slate-900 font-semibold tabular-nums whitespace-nowrap">
                       ₹{Number(ch.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
 
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center space-x-1.5">
                         <button
                           onClick={async () => {
                             const full = await api.getInward(ch.id);
                             onViewChallan(full.data || ch, 'INWARD');
                           }}
-                          className="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition"
+                          className="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer"
                           title="View / Print Official CGST Challan"
                         >
                           <Printer className="w-3.5 h-3.5 text-slate-500" />
@@ -371,14 +445,14 @@ export default function InwardChallans({
                         </button>
                         <button
                           onClick={() => handleOpenEdit(ch)}
-                          className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                          className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition cursor-pointer"
                           title="Edit Challan"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(ch.id, ch.challan_no)}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                           title="Delete Challan"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -390,7 +464,7 @@ export default function InwardChallans({
               ) : (
                 <tr>
                   <td colSpan="7" className="py-10 text-center text-slate-400 text-sm">
-                    No inward challans found. Click "Create Inward Challan" to add one.
+                    {loading ? 'Loading inward challans...' : 'No inward challans found. Click "Create Inward Challan" to add one.'}
                   </td>
                 </tr>
               )}
@@ -401,11 +475,11 @@ export default function InwardChallans({
 
       {/* ==================== CREATE MODAL ==================== */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[95vh]">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-5">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[95vh] my-auto">
             
             {/* Modal Header */}
-            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
+            <div className="bg-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between border-b border-slate-800 shrink-0">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-lg">
@@ -428,7 +502,7 @@ export default function InwardChallans({
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-5">
               {formError && (
                 <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-lg text-xs flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -537,9 +611,9 @@ export default function InwardChallans({
 
                 <div className="p-3 space-y-3">
                   {formData.items.map((item, idx) => (
-                    <div key={idx} className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                    <div key={idx} className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
                       
-                      <div className="sm:col-span-4">
+                      <div className="col-span-2 sm:col-span-3">
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Part / Component *</label>
                         <select
                           required
@@ -591,7 +665,7 @@ export default function InwardChallans({
                         />
                       </div>
 
-                      <div className="sm:col-span-1">
+                      <div className="sm:col-span-2">
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Rate (₹)</label>
                         <input
                           type="number"
@@ -603,12 +677,12 @@ export default function InwardChallans({
                         />
                       </div>
 
-                      <div className="sm:col-span-1 flex items-center justify-between sm:justify-center">
+                      <div className="col-span-2 sm:col-span-1 flex items-center justify-end sm:justify-center">
                         <button
                           type="button"
                           onClick={() => handleRemoveItem(idx)}
                           disabled={formData.items.length === 1}
-                          className="text-slate-400 hover:text-rose-600 disabled:opacity-30 p-1.5 rounded transition"
+                          className="text-slate-400 hover:text-rose-600 disabled:opacity-30 p-1.5 rounded transition cursor-pointer"
                           title="Remove row"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -620,15 +694,15 @@ export default function InwardChallans({
                 </div>
 
                 {/* Subtotals Footer */}
-                <div className="bg-slate-50 px-4 py-3 flex items-center justify-between border-t border-slate-200 text-xs">
+                <div className="bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 text-xs">
                   <div className="text-slate-600">
                     Total Items: <span className="font-semibold text-slate-900 font-mono">{formData.items.length}</span>
                   </div>
-                  <div className="flex items-center space-x-6">
-                    <div className="text-slate-600">
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                    <div className="text-slate-600 whitespace-nowrap">
                       Total Qty: <span className="font-semibold text-emerald-800 font-mono tabular-nums text-sm">{calculateFormTotalQty().toLocaleString()} NOS</span>
                     </div>
-                    <div className="text-slate-600">
+                    <div className="text-slate-600 whitespace-nowrap">
                       Total Value: <span className="font-semibold text-slate-900 font-mono tabular-nums text-sm">₹{calculateFormTotalAmount().toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                     </div>
                   </div>

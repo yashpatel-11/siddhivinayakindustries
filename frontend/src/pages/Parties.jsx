@@ -134,7 +134,7 @@ export default function Parties({ onActionComplete, currentWorkshop = 'siddhivin
       </div>
 
       {/* Search */}
-      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative w-full max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -145,41 +145,41 @@ export default function Parties({ onActionComplete, currentWorkshop = 'siddhivin
             className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </div>
-        <div className="text-xs text-slate-500 hidden sm:block">
-          Total: <span className="font-bold text-slate-800">{filteredParties.length}</span>
+        <div className="text-xs text-slate-500 flex items-center justify-between sm:justify-end">
+          <span>Total: <span className="font-bold text-slate-800 tabular-nums">{filteredParties.length}</span></span>
         </div>
       </div>
 
       {/* Parties Grid / Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ${loading ? 'opacity-60 transition-opacity' : ''}`}>
         {filteredParties.length > 0 ? (
           filteredParties.map((party) => (
             <div key={party.id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
               <div>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center space-x-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center space-x-2.5 min-w-0">
                     <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100">
                       <Building2 className="w-5 h-5" />
                     </div>
-                    <div>
-                      <h3 className="font-semibold text-slate-900 text-sm leading-tight">{party.name}</h3>
-                      <span className="text-[11px] font-mono font-medium text-slate-500">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-slate-900 text-sm leading-tight truncate">{party.name}</h3>
+                      <span className="text-[11px] font-mono font-medium text-slate-500 block truncate">
                         {party.gstin || 'NO GST NUMBER'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center space-x-1">
+                  <div className="flex items-center space-x-1 shrink-0">
                     <button
                       onClick={() => handleOpenEdit(party)}
-                      className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                      className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
                       title="Edit Party"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(party.id, party.name)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                       title="Delete Party"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -189,7 +189,7 @@ export default function Parties({ onActionComplete, currentWorkshop = 'siddhivin
 
                 <div className="mt-3.5 space-y-1.5 text-xs text-slate-600">
                   {party.address && (
-                    <div className="flex items-start space-x-2">
+                    <div className="flex items-start space-x-2" title={party.address}>
                       <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                       <span className="line-clamp-2">{party.address}</span>
                     </div>
@@ -203,36 +203,36 @@ export default function Parties({ onActionComplete, currentWorkshop = 'siddhivin
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-mono">
-                <span>State: {party.state_code || '24-Gujarat'}</span>
-                <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-700 font-sans font-medium text-xs">
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500 font-mono">
+                <span className="truncate">State: {party.state_code || '24-Gujarat'}</span>
+                <span className="bg-slate-100 px-2 py-0.5 rounded text-slate-700 font-sans font-medium text-xs whitespace-nowrap shrink-0">
                   {party.total_inwards || 0} Inwards / {party.total_outwards || 0} Outwards
                 </span>
               </div>
             </div>
           ))
         ) : (
-          <div className="col-span-3 py-10 text-center text-slate-400 text-sm">
-            No parties found. Click "Add Party" to create one.
+          <div className="col-span-full py-10 text-center text-slate-400 text-sm bg-white rounded-2xl border border-slate-200">
+            {loading ? 'Loading parties...' : 'No parties found. Click "Add Party" to create one.'}
           </div>
         )}
       </div>
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-2 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden flex flex-col max-h-[95vh] my-auto">
             
-            <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
               <h3 className="font-bold text-lg">
                 {editingParty ? 'Edit Party' : 'Add Party / Customer'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+              <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 overflow-y-auto space-y-4">
               {error && (
                 <div className="bg-rose-50 border border-rose-200 text-rose-700 p-3 rounded-lg text-xs flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
