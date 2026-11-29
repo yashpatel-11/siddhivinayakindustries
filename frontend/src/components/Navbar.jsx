@@ -79,7 +79,8 @@ export default function Navbar({
             </div>
             <div className="hidden sm:block min-w-0">
               <div className="font-bold text-base lg:text-lg tracking-tight text-white truncate">
-                {activeWorkshopObj.name}
+                <span className="md:hidden">{activeWorkshopObj.shortName}</span>
+                <span className="hidden md:inline">{activeWorkshopObj.name}</span>
               </div>
               <div className="hidden md:block text-[11px] text-slate-400 -mt-0.5 whitespace-nowrap">
                 Challan & Stock Management System
@@ -96,7 +97,7 @@ export default function Navbar({
               <select
                 value={selectedWorkshopValue}
                 onChange={(e) => onWorkshopChange && onWorkshopChange(e.target.value)}
-                className="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer w-[132px] sm:w-auto truncate"
+                className="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer w-[132px] lg:w-auto truncate"
                 title="Switch Active Workshop"
               >
                 <option value="siddhivinayak" className="bg-slate-900 text-white font-medium">1. Siddhivinayak Industries</option>
@@ -110,7 +111,7 @@ export default function Navbar({
                 className="flex items-center space-x-1.5 bg-emerald-950/60 border border-emerald-800/80 px-2 sm:px-2.5 py-1.5 rounded-full text-xs text-emerald-400 shrink-0 whitespace-nowrap"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 animate-pulse shrink-0" />
-                <span className="hidden md:inline font-medium">Live Cloud DB</span>
+                <span className="hidden lg:inline font-medium">Live Cloud DB</span>
               </div>
             ) : (
               <div
@@ -118,7 +119,7 @@ export default function Navbar({
                 className="flex items-center space-x-1 bg-rose-950/60 border border-rose-800/80 px-2 sm:px-2.5 py-1.5 rounded-full text-xs text-rose-400 shrink-0 whitespace-nowrap"
               >
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                <span className="hidden md:inline font-medium">DB Offline</span>
+                <span className="hidden lg:inline font-medium">DB Offline</span>
                 <button 
                   onClick={onRefreshBackend}
                   title="Retry live database connection"
@@ -146,7 +147,7 @@ export default function Navbar({
                 className="flex items-center space-x-1.5 text-xs font-medium px-2 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 transition cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="hidden md:inline">Lock</span>
+                <span className="hidden lg:inline">Lock</span>
               </button>
             )}
           </div>
