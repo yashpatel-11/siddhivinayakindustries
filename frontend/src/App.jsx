@@ -111,10 +111,7 @@ export default function App() {
           await loadDashboard(currentWorkshop);
         }}
         onRunSetup={async () => {
-          const res = await api.runSetup();
-          await checkBackend();
-          await loadDashboard(currentWorkshop);
-          return res;
+          return await api.downloadBackup();
         }}
         onLock={handleLock}
       />
@@ -176,7 +173,7 @@ export default function App() {
           <div className="flex items-center space-x-4 text-[11px]">
             <span>Frontend: React 19 + Tailwind CSS</span>
             <span>•</span>
-            <span>Backend: PHP 8 + MySQL PDO</span>
+            <span>Backend: Vercel Serverless + Neon PostgreSQL</span>
           </div>
         </div>
       </footer>

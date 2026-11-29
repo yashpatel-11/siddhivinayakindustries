@@ -7,7 +7,7 @@ import {
   ArrowUpRight, 
   Users, 
   Cog, 
-  Database,
+  Download,
   CheckCircle2,
   AlertTriangle,
   RotateCw,
@@ -133,17 +133,17 @@ export default function Navbar({
             {backendStatus.online ? (
               <div className="hidden sm:flex items-center space-x-2 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded-full text-xs text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                <span className="hidden lg:inline font-medium">PHP MySQL</span>
-                <span className="lg:hidden font-medium">MySQL</span>
+                <span className="hidden lg:inline font-medium">Live Cloud DB</span>
+                <span className="lg:hidden font-medium">Cloud DB</span>
               </div>
             ) : (
-              <div className="hidden sm:flex items-center space-x-2 bg-amber-950/60 border border-amber-800/80 px-2.5 py-1 rounded-full text-xs text-amber-400">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden lg:inline font-medium">Local Fast-Store</span>
-                <span className="lg:hidden font-medium">Local</span>
+              <div className="hidden sm:flex items-center space-x-2 bg-rose-950/60 border border-rose-800/80 px-2.5 py-1 rounded-full text-xs text-rose-400">
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                <span className="hidden lg:inline font-medium">DB Offline</span>
+                <span className="lg:hidden font-medium">Offline</span>
                 <button 
                   onClick={onRefreshBackend}
-                  title="Test PHP backend connection"
+                  title="Retry live database connection"
                   className="hover:text-white ml-1 p-0.5 rounded transition"
                 >
                   <RotateCw className="w-3 h-3" />
@@ -154,11 +154,11 @@ export default function Navbar({
             <button
               onClick={handleSetup}
               disabled={setupLoading}
-              title="Initialize / Seed MySQL Database"
-              className="hidden xl:flex items-center space-x-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition"
+              title="Download full live database backup (.json)"
+              className="hidden sm:flex items-center space-x-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition"
             >
-              <Database className="w-3.5 h-3.5 text-sky-400" />
-              <span>{setupLoading ? "Running DB Setup..." : "DB Setup"}</span>
+              <Download className="w-3.5 h-3.5 text-sky-400" />
+              <span>{setupLoading ? "Exporting..." : "Backup"}</span>
             </button>
 
             {onLock && (
