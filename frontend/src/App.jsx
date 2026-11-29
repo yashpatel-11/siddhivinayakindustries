@@ -164,16 +164,11 @@ export default function App() {
 
       {/* Footer */}
       <footer className="no-print bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-center">
           <div>
             <span className="font-bold text-slate-700">
               {currentWorkshop === 'gayatri' ? 'Gayatri Auto Industries' : 'Shree Siddhivinayak Industries'}
             </span> • Delivery Challan & Inventory System
-          </div>
-          <div className="flex items-center space-x-4 text-[11px]">
-            <span>Frontend: React 19 + Tailwind CSS</span>
-            <span>•</span>
-            <span>Backend: Vercel Serverless + Neon PostgreSQL</span>
           </div>
         </div>
       </footer>
