@@ -40,7 +40,6 @@ export default function OutwardChallans({
     party_id: prefillData?.party_id ? String(prefillData.party_id) : '',
     vehicle_no: '',
     eway_bill_no: '',
-    process_carried_out: 'CNC TURNING',
     remarks: '',
     items: [
       {
@@ -49,6 +48,7 @@ export default function OutwardChallans({
         inward_challan_no: prefillData?.inward_challan_no || '',
         challan_date: '',
         heat_no: '',
+        batch_code: '',
         available_challan_stock: null,
         quantity: prefillData?.quantity || '',
         machine_rejection: '0',
@@ -95,6 +95,7 @@ export default function OutwardChallans({
               inward_challan_no: prefillData.inward_challan_no || '',
               challan_date: '',
               heat_no: '',
+              batch_code: '',
               available_challan_stock: null,
               quantity: prefillData?.quantity ? String(prefillData.quantity) : '',
               machine_rejection: '0',
@@ -202,6 +203,7 @@ export default function OutwardChallans({
           updated[rowIndex].inward_challan_id = '';
           updated[rowIndex].inward_challan_no = '';
           updated[rowIndex].heat_no = '';
+          updated[rowIndex].batch_code = '';
           updated[rowIndex].available_challan_stock = 0;
           setFormData(prev => ({ ...prev, items: updated }));
         }
@@ -222,6 +224,7 @@ export default function OutwardChallans({
           inward_challan_no: '',
           challan_date: '',
           heat_no: '',
+          batch_code: '',
           available_challan_stock: null,
           quantity: '',
           machine_rejection: '0',
@@ -248,6 +251,7 @@ export default function OutwardChallans({
           inward_challan_no: '',
           challan_date: '',
           heat_no: '',
+          batch_code: '',
           available_challan_stock: null,
           quantity: '',
           machine_rejection: '0',
@@ -282,6 +286,7 @@ export default function OutwardChallans({
     updated[index].inward_item_id = '';
     updated[index].inward_challan_no = '';
     updated[index].heat_no = '';
+    updated[index].batch_code = '';
     updated[index].available_challan_stock = null;
     updated[index].rate = '';
     updated[index].quantity = '';
@@ -317,6 +322,7 @@ export default function OutwardChallans({
       updated[index].inward_challan_id = '';
       updated[index].inward_challan_no = '';
       updated[index].heat_no = '';
+      updated[index].batch_code = '';
       updated[index].available_challan_stock = null;
       setFormData(prev => ({ ...prev, items: updated }));
     }
@@ -332,6 +338,7 @@ export default function OutwardChallans({
     updated[index].inward_challan_no = lot.inward_challan_no;
     updated[index].challan_date = lot.challan_date;
     updated[index].heat_no = lot.heat_no || '';
+    updated[index].batch_code = lot.batch_code || '';
     updated[index].rate = lot.rate || 0;
     updated[index].available_challan_stock = availStock;
     updated[index].unit = lot.unit || 'NOS';
@@ -436,6 +443,7 @@ export default function OutwardChallans({
             lot_key: (it.inward_challan_id && it.inward_item_id) ? `${it.inward_challan_id}_${it.inward_item_id}` : (it.inward_item_id ? String(it.inward_item_id) : ''),
             challan_date: '',
             heat_no: it.heat_no || '',
+            batch_code: it.batch_code || '',
             available_challan_stock: null,
             quantity: String(q),
             machine_rejection: String(m),
@@ -453,6 +461,7 @@ export default function OutwardChallans({
             inward_challan_no: '',
             challan_date: '',
             heat_no: '',
+            batch_code: '',
             available_challan_stock: null,
             quantity: '',
             machine_rejection: '0',
@@ -470,7 +479,6 @@ export default function OutwardChallans({
         party_id: partyIdStr,
         vehicle_no: data.vehicle_no || '',
         eway_bill_no: data.eway_bill_no || '',
-        process_carried_out: (!data.process_carried_out || data.process_carried_out === 'BROACHING / CNC TURNING COMPLETED' || data.process_carried_out === 'BROACHING / CNC TURNING') ? 'CNC TURNING' : data.process_carried_out,
         remarks: data.remarks || '',
         items
       });
@@ -585,7 +593,6 @@ export default function OutwardChallans({
       party_id: '',
       vehicle_no: '',
       eway_bill_no: '',
-      process_carried_out: 'CNC TURNING',
       remarks: '',
       items: [
         {
@@ -594,6 +601,7 @@ export default function OutwardChallans({
           inward_challan_no: '',
           challan_date: '',
           heat_no: '',
+          batch_code: '',
           available_challan_stock: null,
           quantity: '',
           machine_rejection: '0',
@@ -634,6 +642,8 @@ export default function OutwardChallans({
       (ch.challan_no && ch.challan_no.toLowerCase().includes(q)) ||
       (ch.party_name && ch.party_name.toLowerCase().includes(q)) ||
       (ch.part_nos && ch.part_nos.toLowerCase().includes(q)) ||
+      (ch.heat_nos && ch.heat_nos.toLowerCase().includes(q)) ||
+      (ch.batch_codes && ch.batch_codes.toLowerCase().includes(q)) ||
       partMatch ||
       (ch.vehicle_no && ch.vehicle_no.toLowerCase().includes(q))
     );
@@ -727,15 +737,9 @@ export default function OutwardChallans({
                       </div>
                       <div className="font-medium text-slate-800 text-sm mt-0.5 truncate">{ch.party_name}</div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-[11px] font-mono text-slate-700 font-semibold whitespace-nowrap">
-                        ₹ {Number(ch.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      </div>
-                      <div className="text-[10px] font-medium text-indigo-700 uppercase whitespace-nowrap mt-0.5">
-                        {(ch.process_carried_out === 'BROACHING / CNC TURNING COMPLETED' || ch.process_carried_out === 'BROACHING / CNC TURNING')
-                          ? 'CNC TURNING'
-                          : (ch.process_carried_out || 'CNC TURNING')}
-                      </div>
+                    <div className="text-right shrink-0 text-[11px] font-mono text-slate-600">
+                      <div>Heat: {ch.heat_nos || '-'}</div>
+                      <div>Batch: {ch.batch_codes || '-'}</div>
                     </div>
                   </div>
 
@@ -806,12 +810,12 @@ export default function OutwardChallans({
                 <th className="py-3 px-4">Challan No & Date</th>
                 <th className="py-3 px-4">Consignee / Customer</th>
                 <th className="py-3 px-4">Part No</th>
-                <th className="py-3 px-4">Process Carried Out</th>
+                <th className="py-3 px-4">Heat Number</th>
+                <th className="py-3 px-4">Batch Code</th>
                 <th className="py-3 px-4 text-right">Dispatched Qty</th>
                 <th className="py-3 px-4 text-right">M/C Rej</th>
                 <th className="py-3 px-4 text-right">Forging Rej</th>
                 <th className="py-3 px-4 text-right">Total Scrap</th>
-                <th className="py-3 px-4 text-right">Value (₹)</th>
                 <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
@@ -847,10 +851,12 @@ export default function OutwardChallans({
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-xs font-medium text-indigo-700 uppercase whitespace-nowrap">
-                      {(ch.process_carried_out === 'BROACHING / CNC TURNING COMPLETED' || ch.process_carried_out === 'BROACHING / CNC TURNING')
-                        ? 'CNC TURNING'
-                        : (ch.process_carried_out || 'CNC TURNING')}
+                    <td className="py-3.5 px-4 text-xs font-mono text-slate-700">
+                      {ch.heat_nos || '-'}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-xs font-mono text-slate-700">
+                      {ch.batch_codes || '-'}
                     </td>
 
                     <td className="py-3.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
@@ -868,10 +874,6 @@ export default function OutwardChallans({
 
                     <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
                       {Number(ch.total_waste || 0) > 0 ? `${Number(ch.total_waste).toLocaleString()} NOS` : '0'}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-900 font-medium whitespace-nowrap">
-                      ₹ {Number(ch.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </td>
 
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -1008,8 +1010,8 @@ export default function OutwardChallans({
                 </div>
               </div>
 
-              {/* Transport & Process Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Transport Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1.5">Vehicle No.</label>
                   <input
@@ -1029,17 +1031,6 @@ export default function OutwardChallans({
                     value={formData.eway_bill_no}
                     onChange={(e) => setFormData({ ...formData, eway_bill_no: e.target.value })}
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Process Carried Out</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. CNC TURNING"
-                    value={formData.process_carried_out}
-                    onChange={(e) => setFormData({ ...formData, process_carried_out: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 uppercase"
                   />
                 </div>
               </div>
@@ -1159,7 +1150,7 @@ export default function OutwardChallans({
                                   const keyVal = lot.lot_key || `${lot.inward_challan_id}_${lot.inward_item_id || lIdx}`;
                                   return (
                                     <option key={keyVal} value={keyVal}>
-                                      Challan #{lot.inward_challan_no} (Dated: {lot.challan_date} | Heat: {lot.heat_no} | Inward: {lot.original_quantity} | Avail: {lot.available_stock} {lot.unit})
+                                      Challan #{lot.inward_challan_no} (Dated: {lot.challan_date} | Heat: {lot.heat_no || '-'}{lot.batch_code ? ` | Batch: ${lot.batch_code}` : ''} | Inward: {lot.original_quantity} | Avail: {lot.available_stock} {lot.unit})
                                     </option>
                                   );
                                 })}
@@ -1169,7 +1160,7 @@ export default function OutwardChallans({
                           </div>
 
                           {/* Grid 2: Line items inputs */}
-                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-1">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-1">
 
                             {/* Heat Number */}
                             <div>
@@ -1181,6 +1172,22 @@ export default function OutwardChallans({
                                 onChange={(e) => {
                                   const upd = [...formData.items];
                                   upd[idx].heat_no = e.target.value;
+                                  setFormData({ ...formData, items: upd });
+                                }}
+                                className="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-mono font-medium bg-slate-50"
+                              />
+                            </div>
+
+                            {/* Batch Code */}
+                            <div>
+                              <label className="block text-xs font-medium text-slate-700 mb-1.5">Batch Code</label>
+                              <input
+                                type="text"
+                                placeholder="Auto-filled"
+                                value={item.batch_code}
+                                onChange={(e) => {
+                                  const upd = [...formData.items];
+                                  upd[idx].batch_code = e.target.value;
                                   setFormData({ ...formData, items: upd });
                                 }}
                                 className="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-mono font-medium bg-slate-50"

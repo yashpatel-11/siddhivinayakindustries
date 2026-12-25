@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS outward_items (
     inward_item_id INTEGER DEFAULT NULL,
     inward_challan_no VARCHAR(100) DEFAULT NULL,
     heat_no VARCHAR(100) DEFAULT NULL,
+    batch_code VARCHAR(100) DEFAULT NULL,
     quantity NUMERIC(12, 3) NOT NULL DEFAULT 0.000,
     machine_rejection NUMERIC(12, 3) DEFAULT 0.000,
     forging_rejection NUMERIC(12, 3) DEFAULT 0.000,

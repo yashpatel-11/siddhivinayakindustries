@@ -37,7 +37,9 @@ module.exports = withApi(async (req, res, db) => {
               COALESCE(SUM(oi.machine_rejection), 0) AS total_machine_rejection,
               COALESCE(SUM(oi.forging_rejection), 0) AS total_forging_rejection,
               COALESCE(SUM(oi.amount), 0) AS total_amount,
-              STRING_AGG(DISTINCT prt.part_no, ', ' ORDER BY prt.part_no) AS part_nos
+              STRING_AGG(DISTINCT prt.part_no, ', ' ORDER BY prt.part_no) AS part_nos,
+              STRING_AGG(DISTINCT NULLIF(TRIM(oi.heat_no), ''), ', ') AS heat_nos,
+              STRING_AGG(DISTINCT NULLIF(TRIM(oi.batch_code), ''), ', ') AS batch_codes
        FROM outward_challans oc
        JOIN parties p ON oc.party_id = p.id
        LEFT JOIN outward_items oi ON oc.id = oi.outward_id
@@ -177,14 +179,15 @@ async function insertOutwardItems(client, outwardId, items) {
 
     await client.query(
       `INSERT INTO outward_items
-       (outward_id, part_id, inward_item_id, inward_challan_no, heat_no, quantity, machine_rejection, forging_rejection, waste_quantity, rate, amount)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+       (outward_id, part_id, inward_item_id, inward_challan_no, heat_no, batch_code, quantity, machine_rejection, forging_rejection, waste_quantity, rate, amount)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
       [
         outwardId,
         item.part_id,
         item.inward_item_id || null,
         item.inward_challan_no ? String(item.inward_challan_no).trim() : null,
         item.heat_no ? String(item.heat_no).trim() : null,
+        item.batch_code ? String(item.batch_code).trim() : null,
         qty,
         mRej,
         fRej,
