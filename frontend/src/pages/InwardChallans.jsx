@@ -315,9 +315,6 @@ export default function InwardChallans({
                       <div className="font-mono font-bold text-slate-900 text-sm whitespace-nowrap tabular-nums">
                         {Number(ch.total_quantity || 0).toLocaleString()} <span className="text-[11px] font-sans font-normal text-slate-500">NOS</span>
                       </div>
-                      <div className="text-[11px] font-mono text-slate-500 whitespace-nowrap">
-                        ₹{Number(ch.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                      </div>
                     </div>
                   </div>
 
@@ -380,7 +377,6 @@ export default function InwardChallans({
                 <th className="py-3 px-4">Heat Number</th>
                 <th className="py-3 px-4">Batch Code</th>
                 <th className="py-3 px-4 text-right">Total Quantity</th>
-                <th className="py-3 px-4 text-right">Value (₹)</th>
                 <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
@@ -433,10 +429,6 @@ export default function InwardChallans({
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-mono text-slate-900 font-semibold tabular-nums whitespace-nowrap">
-                      ₹{Number(ch.total_amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                    </td>
-
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center space-x-1.5">
                         <button
@@ -470,7 +462,7 @@ export default function InwardChallans({
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" className="py-10 text-center text-slate-400 text-sm">
+                  <td colSpan="7" className="py-10 text-center text-slate-400 text-sm">
                     {loading ? 'Loading inward challans...' : 'No inward challans found. Click "Create Inward Challan" to add one.'}
                   </td>
                 </tr>
