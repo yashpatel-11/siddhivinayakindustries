@@ -36,10 +36,9 @@ export default function InwardChallans({
     party_id: '',
     vehicle_no: '',
     eway_bill_no: '',
-    process_required: 'CNC TURNING',
     remarks: '',
     items: [
-      { part_id: '', grade: '', heat_no: '', quantity: '', rate: '', amount: 0 }
+      { part_id: '', grade: '', heat_no: '', batch_code: '', quantity: '', rate: '', amount: 0 }
     ]
   });
 
@@ -79,7 +78,7 @@ export default function InwardChallans({
       ...prev,
       items: [
         ...prev.items,
-        { part_id: '', grade: '', heat_no: '', quantity: '', rate: '', amount: 0 }
+        { part_id: '', grade: '', heat_no: '', batch_code: '', quantity: '', rate: '', amount: 0 }
       ]
     }));
   };
@@ -122,7 +121,6 @@ export default function InwardChallans({
         party_id: String(data.party_id || ''),
         vehicle_no: data.vehicle_no || '',
         eway_bill_no: data.eway_bill_no || '',
-        process_required: data.process_required || 'CNC TURNING',
         remarks: data.remarks || '',
         items: (data.items && data.items.length > 0)
           ? data.items.map(it => ({
@@ -130,11 +128,12 @@ export default function InwardChallans({
               part_id: String(it.part_id),
               grade: it.grade || '',
               heat_no: it.heat_no || '',
+              batch_code: it.batch_code || '',
               quantity: String(it.quantity || ''),
               rate: String(it.rate || ''),
               amount: Number(it.amount || 0).toFixed(2)
             }))
-          : [{ part_id: '', grade: '', heat_no: '', quantity: '', rate: '', amount: 0 }]
+          : [{ part_id: '', grade: '', heat_no: '', batch_code: '', quantity: '', rate: '', amount: 0 }]
       });
       setFormError('');
       setShowCreateModal(true);
@@ -197,10 +196,9 @@ export default function InwardChallans({
       party_id: '',
       vehicle_no: '',
       eway_bill_no: '',
-      process_required: 'CNC TURNING',
       remarks: '',
       items: [
-        { part_id: '', grade: '', heat_no: '', quantity: '', rate: '', amount: 0 }
+        { part_id: '', grade: '', heat_no: '', batch_code: '', quantity: '', rate: '', amount: 0 }
       ]
     });
     setFormError('');
@@ -230,6 +228,8 @@ export default function InwardChallans({
       (ch.challan_no && ch.challan_no.toLowerCase().includes(q)) ||
       (ch.party_name && ch.party_name.toLowerCase().includes(q)) ||
       (ch.part_nos && ch.part_nos.toLowerCase().includes(q)) ||
+      (ch.heat_nos && ch.heat_nos.toLowerCase().includes(q)) ||
+      (ch.batch_codes && ch.batch_codes.toLowerCase().includes(q)) ||
       partMatch ||
       (ch.vehicle_no && ch.vehicle_no.toLowerCase().includes(q))
     );
@@ -323,9 +323,11 @@ export default function InwardChallans({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 rounded-lg px-2.5 py-1.5">
                     <span className="font-mono font-semibold text-slate-800 truncate max-w-[200px]">{partDisplay}</span>
-                    <span className="text-[11px] font-medium text-emerald-700 uppercase whitespace-nowrap">
-                      {ch.process_required === 'BROACHING / CNC TURNING' ? 'CNC TURNING' : (ch.process_required || 'CNC TURNING')}
-                    </span>
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-slate-600">
+                      <span>Heat: {ch.heat_nos || '-'}</span>
+                      <span>•</span>
+                      <span>Batch: {ch.batch_codes || '-'}</span>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
@@ -375,7 +377,8 @@ export default function InwardChallans({
                 <th className="py-3 px-4">Challan No & Date</th>
                 <th className="py-3 px-4">Party / Material Supplier</th>
                 <th className="py-3 px-4">Part No</th>
-                <th className="py-3 px-4">Process Required</th>
+                <th className="py-3 px-4">Heat Number</th>
+                <th className="py-3 px-4">Batch Code</th>
                 <th className="py-3 px-4 text-right">Total Quantity</th>
                 <th className="py-3 px-4 text-right">Value (₹)</th>
                 <th className="py-3 px-4 text-center">Actions</th>
@@ -413,8 +416,12 @@ export default function InwardChallans({
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 text-xs font-medium text-slate-700 uppercase whitespace-nowrap">
-                      {ch.process_required === 'BROACHING / CNC TURNING' ? 'CNC TURNING' : (ch.process_required || 'CNC TURNING')}
+                    <td className="py-3.5 px-4 text-xs font-mono text-slate-700">
+                      {ch.heat_nos || '-'}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-xs font-mono text-slate-700">
+                      {ch.batch_codes || '-'}
                     </td>
 
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -463,7 +470,7 @@ export default function InwardChallans({
                 ))
               ) : (
                 <tr>
-                  <td colSpan="7" className="py-10 text-center text-slate-400 text-sm">
+                  <td colSpan="8" className="py-10 text-center text-slate-400 text-sm">
                     {loading ? 'Loading inward challans...' : 'No inward challans found. Click "Create Inward Challan" to add one.'}
                   </td>
                 </tr>
@@ -557,8 +564,8 @@ export default function InwardChallans({
                 </div>
               </div>
 
-              {/* Transport & Process Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Transport Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1.5">Vehicle No.</label>
                   <input
@@ -578,17 +585,6 @@ export default function InwardChallans({
                     value={formData.eway_bill_no}
                     onChange={(e) => setFormData({ ...formData, eway_bill_no: e.target.value })}
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Nature of Processing Required</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. CNC TURNING"
-                    value={formData.process_required}
-                    onChange={(e) => setFormData({ ...formData, process_required: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 uppercase"
                   />
                 </div>
               </div>
@@ -611,9 +607,9 @@ export default function InwardChallans({
 
                 <div className="p-3 space-y-3">
                   {formData.items.map((item, idx) => (
-                    <div key={idx} className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
+                    <div key={idx} className="p-3 bg-slate-50/70 border border-slate-200 rounded-lg grid grid-cols-2 sm:grid-cols-[2.4fr_1.2fr_1.3fr_1.3fr_1.3fr_1.1fr_36px] gap-2.5 items-end">
                       
-                      <div className="col-span-2 sm:col-span-3">
+                      <div className="col-span-2 sm:col-span-1">
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Part / Component *</label>
                         <select
                           required
@@ -630,7 +626,7 @@ export default function InwardChallans({
                         </select>
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div>
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Grade</label>
                         <input
                           type="text"
@@ -641,7 +637,7 @@ export default function InwardChallans({
                         />
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div>
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Heat No.</label>
                         <input
                           type="text"
@@ -652,7 +648,18 @@ export default function InwardChallans({
                         />
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-600 mb-1">Batch Code</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. B-101"
+                          value={item.batch_code}
+                          onChange={(e) => handleItemChange(idx, 'batch_code', e.target.value)}
+                          className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono"
+                        />
+                      </div>
+
+                      <div>
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Quantity (NOS) *</label>
                         <input
                           type="number"
@@ -665,7 +672,7 @@ export default function InwardChallans({
                         />
                       </div>
 
-                      <div className="sm:col-span-2">
+                      <div>
                         <label className="block text-[11px] font-medium text-slate-600 mb-1">Rate (₹)</label>
                         <input
                           type="number"

@@ -163,6 +163,11 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
                       Heat No.: {it.heat_no}
                     </div>
                   )}
+                  {it.batch_code && (
+                    <div className="text-[11px] text-slate-600 font-mono mt-0.5">
+                      Batch Code: {it.batch_code}
+                    </div>
+                  )}
                   {Number(it.waste_quantity || 0) > 0 && !(Number(it.machine_rejection || 0) > 0 || Number(it.forging_rejection || 0) > 0) && (
                     <div className="text-[11px] text-amber-700 font-semibold mt-0.5">
                       Waste / Scrap Qty: {Number(it.waste_quantity).toFixed(3)} {it.unit || 'NOS'}

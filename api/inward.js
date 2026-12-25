@@ -44,6 +44,7 @@ module.exports = withApi(async (req, res, db) => {
                   p.description,
                   ii.grade,
                   ii.heat_no,
+                  ii.batch_code,
                   ii.rate,
                   ii.quantity AS original_quantity,
                   COALESCE(out_sub.dispatched_qty, 0) AS dispatched_quantity,
@@ -104,7 +105,9 @@ module.exports = withApi(async (req, res, db) => {
               COUNT(ii.id) AS total_items,
               COALESCE(SUM(ii.quantity), 0) AS total_quantity,
               COALESCE(SUM(ii.amount), 0) AS total_amount,
-              STRING_AGG(DISTINCT prt.part_no, ', ' ORDER BY prt.part_no) AS part_nos
+              STRING_AGG(DISTINCT prt.part_no, ', ' ORDER BY prt.part_no) AS part_nos,
+              STRING_AGG(DISTINCT NULLIF(TRIM(ii.heat_no), ''), ', ') AS heat_nos,
+              STRING_AGG(DISTINCT NULLIF(TRIM(ii.batch_code), ''), ', ') AS batch_codes
        FROM inward_challans ic
        JOIN parties p ON ic.party_id = p.id
        LEFT JOIN inward_items ii ON ic.id = ii.inward_id
@@ -152,13 +155,14 @@ module.exports = withApi(async (req, res, db) => {
         const rate = Number(item.rate || 0);
         const amount = item.amount !== undefined && item.amount !== '' ? Number(item.amount) : qty * rate;
         await client.query(
-          `INSERT INTO inward_items (inward_id, part_id, grade, heat_no, quantity, rate, amount)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          `INSERT INTO inward_items (inward_id, part_id, grade, heat_no, batch_code, quantity, rate, amount)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
           [
             inwardId,
             item.part_id,
             item.grade ? String(item.grade).trim() : null,
             item.heat_no ? String(item.heat_no).trim() : null,
+            item.batch_code ? String(item.batch_code).trim() : null,
             qty,
             rate,
             amount
@@ -230,12 +234,13 @@ module.exports = withApi(async (req, res, db) => {
         if (itemId && existingIds.has(itemId)) {
           await client.query(
             `UPDATE inward_items
-             SET part_id = $1, grade = $2, heat_no = $3, quantity = $4, rate = $5, amount = $6
-             WHERE id = $7 AND inward_id = $8`,
+             SET part_id = $1, grade = $2, heat_no = $3, batch_code = $4, quantity = $5, rate = $6, amount = $7
+             WHERE id = $8 AND inward_id = $9`,
             [
               item.part_id,
               item.grade ? String(item.grade).trim() : null,
               item.heat_no ? String(item.heat_no).trim() : null,
+              item.batch_code ? String(item.batch_code).trim() : null,
               qty,
               rate,
               amount,
@@ -246,13 +251,14 @@ module.exports = withApi(async (req, res, db) => {
           keptIds.push(itemId);
         } else {
           const ins = await client.query(
-            `INSERT INTO inward_items (inward_id, part_id, grade, heat_no, quantity, rate, amount)
-             VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+            `INSERT INTO inward_items (inward_id, part_id, grade, heat_no, batch_code, quantity, rate, amount)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
             [
               inwardId,
               item.part_id,
               item.grade ? String(item.grade).trim() : null,
               item.heat_no ? String(item.heat_no).trim() : null,
+              item.batch_code ? String(item.batch_code).trim() : null,
               qty,
               rate,
               amount
