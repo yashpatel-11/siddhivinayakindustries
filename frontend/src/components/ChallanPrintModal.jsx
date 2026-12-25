@@ -6,7 +6,7 @@ import { matchWorkshop } from '../services/api';
 export default function ChallanPrintModal({ challan, type = 'INWARD', workshop = 'siddhivinayak', onClose }) {
   if (!challan) return null;
 
-  const [selectedCopy, setSelectedCopy] = useState('Original For Consignee'); // or 'Duplicate for Transporter' or 'Triplicate for Consignor' or 'All'
+  const [selectedCopy, setSelectedCopy] = useState('Original');
 
   const ws = challan.workshop || workshop || 'siddhivinayak';
   const isGayatri = matchWorkshop(ws, 'gayatri');
@@ -46,12 +46,6 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
   const totalWaste = items.reduce((sum, it) => sum + Number(it.waste_quantity || (Number(it.machine_rejection || 0) + Number(it.forging_rejection || 0))), 0);
   const totalScrapOnly = Math.max(0, totalWaste - (totalMachineRej + totalForgingRej));
   const totalAmt = items.reduce((sum, it) => sum + Number(it.amount || 0), 0);
-
-  const copies = [
-    'Original For Consignee',
-    'Duplicate For Transporter',
-    'Triplicate For Consignor'
-  ];
 
   const handlePrint = () => {
     window.print();
@@ -355,10 +349,8 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
               onChange={(e) => setSelectedCopy(e.target.value)}
               className="bg-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 border border-slate-600 focus:ring-2 focus:ring-sky-500 font-medium max-w-full flex-1 sm:flex-initial"
             >
-              <option value="Original For Consignee">Original (For Consignee)</option>
-              <option value="Duplicate For Transporter">Duplicate (For Transporter)</option>
-              <option value="Triplicate For Consignor">Triplicate (For Consignor)</option>
-              <option value="ALL">Print All 3 Copies (Triplicate Set)</option>
+              <option value="Original">Original</option>
+              <option value="Duplicate Copy">Duplicate Copy</option>
             </select>
 
             <button
@@ -382,11 +374,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
         {/* Printable Document Body */}
         <div className="p-3 sm:p-8 overflow-y-auto overflow-x-auto print-page font-sans text-black bg-white leading-tight">
           <div className="min-w-[680px] sm:min-w-0">
-            {selectedCopy === 'ALL' ? (
-              copies.map((label, idx) => renderChallanDocument(label, idx))
-            ) : (
-              renderChallanDocument(selectedCopy, 0)
-            )}
+            {renderChallanDocument(selectedCopy, 0)}
           </div>
         </div>
 

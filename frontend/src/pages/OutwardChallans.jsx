@@ -13,7 +13,9 @@ import {
   Info,
   CheckCircle2,
   Layers,
-  FileCheck2
+  FileCheck2,
+  Copy,
+  Check
 } from 'lucide-react';
 import { api, getNextOutwardChallanNo } from '../services/api';
 
@@ -63,6 +65,44 @@ export default function OutwardChallans({
 
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const formatOutwardCopyText = ({ party_name, challan_no, challan_date, vehicle_no, items = [] }) => {
+    const header = [
+      `Party: ${party_name || '-'}`,
+      `Outward Challan No.: ${challan_no || '-'}`,
+      `Challan Date: ${challan_date || '-'}`,
+      `Vehicle No.: ${vehicle_no || '-'}`
+    ];
+    const itemLines = items.map((it, i) => {
+      const partLabel = it.part_no || partyParts.find(p => Number(p.part_id) === Number(it.part_id))?.part_no || '-';
+      const lotLabel = it.inward_challan_no ? `#${it.inward_challan_no}` : '-';
+      return `${items.length > 1 ? `${i + 1}. ` : ''}Part: ${partLabel} | Inward Lot: ${lotLabel} | Heat No.: ${it.heat_no || '-'} | Batch Code: ${it.batch_code || '-'} | Dispatch Qty: ${it.quantity || 0} | M/C Rej: ${it.machine_rejection || 0} | Forging Rej: ${it.forging_rejection || 0}`;
+    });
+    return [...header, ...itemLines].join('\n');
+  };
+
+  const handleCopyOutward = async (ch) => {
+    try {
+      const full = ch.items ? ch : (await api.getOutward(ch.id)).data || ch;
+      await navigator.clipboard.writeText(formatOutwardCopyText(full));
+      setCopiedId(ch.id);
+      setTimeout(() => setCopiedId(prev => (prev === ch.id ? null : prev)), 2000);
+    } catch (e) {
+      alert('Failed to copy: ' + e.message);
+    }
+  };
+
+  const handleCopyForm = async () => {
+    try {
+      const partyName = parties.find(p => String(p.id) === String(formData.party_id))?.name || '';
+      await navigator.clipboard.writeText(formatOutwardCopyText({ ...formData, party_name: partyName }));
+      setCopiedId('form');
+      setTimeout(() => setCopiedId(prev => (prev === 'form' ? null : prev)), 2000);
+    } catch (e) {
+      alert('Failed to copy: ' + e.message);
+    }
+  };
 
   useEffect(() => {
     loadData();
@@ -774,6 +814,14 @@ export default function OutwardChallans({
 
                   <div className="flex items-center justify-end gap-1.5 pt-0.5">
                     <button
+                      onClick={() => handleCopyOutward(ch)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition"
+                      title="Copy Challan Details"
+                    >
+                      {copiedId === ch.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+                      <span>{copiedId === ch.id ? 'Copied' : 'Copy'}</span>
+                    </button>
+                    <button
                       onClick={async () => {
                         const full = await api.getOutward(ch.id);
                         onViewChallan(full.data || ch, 'OUTWARD');
@@ -889,6 +937,13 @@ export default function OutwardChallans({
 
                     <td className="py-3 px-2.5 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center space-x-1">
+                        <button
+                          onClick={() => handleCopyOutward(ch)}
+                          className="p-1 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
+                          title={copiedId === ch.id ? 'Copied!' : 'Copy Challan Details'}
+                        >
+                          {copiedId === ch.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
                         <button
                           onClick={async () => {
                             const full = await api.getOutward(ch.id);
@@ -1341,21 +1396,31 @@ export default function OutwardChallans({
               </div>
 
               {/* Footer Buttons */}
-              <div className="pt-2 flex items-center justify-end space-x-3 border-t border-slate-200">
+              <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                  onClick={handleCopyForm}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer"
                 >
-                  Cancel
+                  {copiedId === 'form' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-slate-500" />}
+                  <span>{copiedId === 'form' ? 'Copied!' : 'Copy to Clipboard'}</span>
                 </button>
-                <button
-                  type="submit"
-                  disabled={submitting || !formData.party_id || partyParts.length === 0}
-                  className="inline-flex items-center justify-center px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 rounded-lg shadow-xs transition"
-                >
-                  {submitting ? 'Saving Challan...' : (editingChallanId ? 'Save Changes' : 'Create Outward Challan')}
-                </button>
+                <div className="flex items-center space-x-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateModal(false)}
+                    className="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting || !formData.party_id || partyParts.length === 0}
+                    className="inline-flex items-center justify-center px-5 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 rounded-lg shadow-xs transition"
+                  >
+                    {submitting ? 'Saving Challan...' : (editingChallanId ? 'Save Changes' : 'Create Outward Challan')}
+                  </button>
+                </div>
               </div>
             </form>
 
