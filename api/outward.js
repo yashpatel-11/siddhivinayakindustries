@@ -17,9 +17,17 @@ module.exports = withApi(async (req, res, db) => {
       if (!chRes.rows[0]) return send(res, 404, { status: 'error', message: 'Outward challan not found' });
 
       const itemRes = await db.query(
-        `SELECT oi.*, p.part_no, p.description AS part_description, p.grade AS default_grade, p.hsn_code, p.unit
+        `SELECT oi.*, p.part_no, p.description AS part_description, p.grade AS default_grade, p.hsn_code, p.unit,
+                CASE WHEN oi.inward_item_id IS NOT NULL AND ii.id IS NOT NULL THEN
+                  GREATEST(0, ii.quantity - COALESCE((
+                    SELECT SUM(oi2.quantity + oi2.waste_quantity)
+                    FROM outward_items oi2
+                    WHERE oi2.inward_item_id = oi.inward_item_id
+                  ), 0))
+                ELSE NULL END AS available_quantity
          FROM outward_items oi
          JOIN parts p ON oi.part_id = p.id
+         LEFT JOIN inward_items ii ON oi.inward_item_id = ii.id
          WHERE oi.outward_id = $1
          ORDER BY oi.id ASC`,
         [query.id]
@@ -39,13 +47,28 @@ module.exports = withApi(async (req, res, db) => {
               COALESCE(SUM(oi.amount), 0) AS total_amount,
               STRING_AGG(DISTINCT prt.part_no, ', ' ORDER BY prt.part_no) AS part_nos,
               STRING_AGG(DISTINCT NULLIF(TRIM(oi.heat_no), ''), ', ') AS heat_nos,
-              STRING_AGG(DISTINCT NULLIF(TRIM(oi.batch_code), ''), ', ') AS batch_codes
+              STRING_AGG(DISTINCT NULLIF(TRIM(oi.batch_code), ''), ', ') AS batch_codes,
+              avail_sub.available_quantity
        FROM outward_challans oc
        JOIN parties p ON oc.party_id = p.id
        LEFT JOIN outward_items oi ON oc.id = oi.outward_id
        LEFT JOIN parts prt ON oi.part_id = prt.id
+       LEFT JOIN LATERAL (
+         SELECT SUM(lot_avail) AS available_quantity
+         FROM (
+           SELECT DISTINCT oi_d.inward_item_id,
+                  GREATEST(0, ii.quantity - COALESCE((
+                    SELECT SUM(oi2.quantity + oi2.waste_quantity)
+                    FROM outward_items oi2
+                    WHERE oi2.inward_item_id = oi_d.inward_item_id
+                  ), 0)) AS lot_avail
+           FROM outward_items oi_d
+           JOIN inward_items ii ON oi_d.inward_item_id = ii.id
+           WHERE oi_d.outward_id = oc.id AND oi_d.inward_item_id IS NOT NULL
+         ) avail_lots
+       ) avail_sub ON true
        WHERE oc.workshop = $1
-       GROUP BY oc.id, p.name, p.gstin
+       GROUP BY oc.id, p.name, p.gstin, avail_sub.available_quantity
        ORDER BY oc.challan_date DESC, oc.id DESC`,
       [workshop]
     );

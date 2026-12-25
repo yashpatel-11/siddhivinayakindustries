@@ -747,10 +747,16 @@ export default function OutwardChallans({
                     {partDisplay}
                   </div>
 
-                  <div className="grid grid-cols-4 gap-1.5 text-center bg-slate-50 rounded-xl p-2 text-xs">
+                  <div className="grid grid-cols-5 gap-1.5 text-center bg-slate-50 rounded-xl p-2 text-xs">
                     <div>
                       <div className="text-[10px] text-slate-500">Dispatch</div>
                       <div className="font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">{Number(ch.total_quantity || 0).toLocaleString()}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500">Avail.</div>
+                      <div className="font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                        {ch.available_quantity !== null && ch.available_quantity !== undefined ? Number(ch.available_quantity).toLocaleString() : '-'}
+                      </div>
                     </div>
                     <div>
                       <div className="text-[10px] text-slate-500">M/C Rej</div>
@@ -813,6 +819,7 @@ export default function OutwardChallans({
                 <th className="py-2.5 px-2.5">Heat No.</th>
                 <th className="py-2.5 px-2.5">Batch</th>
                 <th className="py-2.5 px-2 text-right">Dispatch</th>
+                <th className="py-2.5 px-2 text-right">Avail. Qty</th>
                 <th className="py-2.5 px-2 text-right">M/C Rej</th>
                 <th className="py-2.5 px-2 text-right">Forg. Rej</th>
                 <th className="py-2.5 px-2 text-right">Scrap</th>
@@ -864,6 +871,10 @@ export default function OutwardChallans({
                       <span className="text-[10px] text-slate-400 font-sans font-normal ml-0.5">NOS</span>
                     </td>
 
+                    <td className="py-3 px-2 text-right font-mono tabular-nums font-semibold text-emerald-700 whitespace-nowrap">
+                      {ch.available_quantity !== null && ch.available_quantity !== undefined ? Number(ch.available_quantity).toLocaleString() : '-'}
+                    </td>
+
                     <td className="py-3 px-2 text-right font-mono tabular-nums text-rose-700 whitespace-nowrap">
                       {Number(ch.total_machine_rejection || 0) > 0 ? Number(ch.total_machine_rejection).toLocaleString() : '0'}
                     </td>
@@ -909,7 +920,7 @@ export default function OutwardChallans({
                 ))
               ) : (
                 <tr>
-                  <td colSpan="10" className="py-10 text-center text-slate-400 text-sm">
+                  <td colSpan="11" className="py-10 text-center text-slate-400 text-sm">
                     {loading ? 'Loading outward challans...' : 'No outward challans found. Click "Create Outward Challan" to dispatch goods.'}
                   </td>
                 </tr>

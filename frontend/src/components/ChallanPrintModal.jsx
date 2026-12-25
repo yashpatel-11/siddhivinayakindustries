@@ -140,6 +140,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
                 <>
                   <th className="p-1.5 w-20 text-right">Machine Rejection</th>
                   <th className="p-1.5 w-20 text-right">Forging Rejection</th>
+                  <th className="p-1.5 w-20 text-right">Available Qty</th>
                 </>
               )}
               <th className="p-1.5 w-16 text-right">Rate (₹)</th>
@@ -190,6 +191,14 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
                       {Number(it.forging_rejection || 0).toFixed(3)}
                       <span className="text-[10px] text-slate-600 ml-1">{it.unit || 'NOS'}</span>
                     </td>
+                    <td className="p-1.5 text-right font-mono font-semibold text-emerald-700 whitespace-nowrap">
+                      {it.available_quantity !== null && it.available_quantity !== undefined ? (
+                        <>
+                          {Number(it.available_quantity).toFixed(3)}
+                          <span className="text-[10px] text-slate-600 ml-1">{it.unit || 'NOS'}</span>
+                        </>
+                      ) : '-'}
+                    </td>
                   </>
                 )}
                 <td className="p-1.5 text-right font-mono whitespace-nowrap">{Number(it.rate || 0).toFixed(2)}</td>
@@ -208,6 +217,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
                   <>
                     <td className="p-1.5"></td>
                     <td className="p-1.5"></td>
+                    <td className="p-1.5"></td>
                   </>
                 )}
                 <td className="p-1.5"></td>
@@ -223,6 +233,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
                 <>
                   <td className="p-1.5 text-right font-mono text-sm text-rose-700 whitespace-nowrap">{totalMachineRej.toFixed(3)}</td>
                   <td className="p-1.5 text-right font-mono text-sm text-amber-700 whitespace-nowrap">{totalForgingRej.toFixed(3)}</td>
+                  <td className="p-1.5"></td>
                 </>
               )}
               <td className="p-1.5"></td>
