@@ -20,7 +20,7 @@ import {
   Calendar,
   X
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, formatDate } from '../services/api';
 import { exportPartyWiseToExcel, exportFullInventoryExcel } from '../utils/excelExport';
 
 const sumFields = (rows, outKey, mRejKey, fRejKey) =>
@@ -834,7 +834,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                                                     <td className="py-2 px-2.5 font-mono font-semibold text-slate-800">
                                                       #{lot.inward_challan_no}
                                                     </td>
-                                                    <td className="py-2 px-2.5 text-slate-500">{lot.challan_date}</td>
+                                                    <td className="py-2 px-2.5 text-slate-500">{formatDate(lot.challan_date)}</td>
                                                     <td className="py-2 px-2.5 font-mono text-slate-600">{lot.heat_no || '-'}</td>
                                                     <td className="py-2 px-2.5 text-right font-mono text-slate-700 tabular-nums">{Number(lot.original_quantity).toLocaleString()}</td>
                                                     <td className="py-2 px-2.5 text-right font-mono text-slate-500 tabular-nums">{Number(lot.dispatched_quantity).toLocaleString()}</td>
@@ -1195,7 +1195,7 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
                       const isIn = tx.doc_type === 'INWARD';
                       return (
                         <tr key={idx} className="hover:bg-slate-50/80 font-mono text-xs">
-                          <td className="py-3 px-4 text-slate-700 whitespace-nowrap">{tx.challan_date}</td>
+                          <td className="py-3 px-4 text-slate-700 whitespace-nowrap">{formatDate(tx.challan_date)}</td>
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
                               isIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'

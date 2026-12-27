@@ -28,6 +28,12 @@ export const matchWorkshop = (itemWs, targetWs) => {
   return !normItem.includes('gayatri') && normItem !== 'gi';
 };
 
+export const formatDate = (val) => {
+  if (!val) return '-';
+  const m = String(val).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(val);
+};
+
 export const inDateRange = (dateStr, fromDate, toDate) => {
   if (!fromDate && !toDate) return true;
   const d = String(dateStr || '').slice(0, 10);

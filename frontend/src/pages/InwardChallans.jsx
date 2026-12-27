@@ -13,7 +13,7 @@ import {
   FileText,
   AlertCircle
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, formatDate } from '../services/api';
 
 export default function InwardChallans({ 
   onViewChallan, 
@@ -307,7 +307,7 @@ export default function InwardChallans({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold font-mono text-slate-900 text-sm">#{ch.challan_no}</span>
-                        <span className="text-xs text-slate-400 whitespace-nowrap">{ch.challan_date}</span>
+                        <span className="text-xs text-slate-400 whitespace-nowrap">{formatDate(ch.challan_date)}</span>
                       </div>
                       <div className="font-medium text-slate-800 text-sm mt-0.5 truncate">{ch.party_name}</div>
                     </div>
@@ -388,7 +388,7 @@ export default function InwardChallans({
                       <div className="font-semibold font-mono text-slate-900 text-sm">#{ch.challan_no}</div>
                       <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3 h-3 text-slate-400" />
-                        <span>{ch.challan_date}</span>
+                        <span>{formatDate(ch.challan_date)}</span>
                       </div>
                     </td>
 

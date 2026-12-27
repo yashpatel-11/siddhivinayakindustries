@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ChevronRight
 } from 'lucide-react';
+import { formatDate } from '../services/api';
 
 export default function Dashboard({ 
   dashboardData, 
@@ -268,7 +269,7 @@ export default function Dashboard({
                         <span className="text-xs font-medium text-slate-700 truncate">{inv.party_name}</span>
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="whitespace-nowrap">{inv.challan_date}</span>
+                        <span className="whitespace-nowrap">{formatDate(inv.challan_date)}</span>
                         <span>•</span>
                         <span className="text-emerald-700 font-medium truncate">
                           {inv.process_required === 'BROACHING / CNC TURNING' ? 'CNC TURNING' : (inv.process_required || 'CNC TURNING')}
@@ -331,7 +332,7 @@ export default function Dashboard({
                         <span className="text-xs font-medium text-slate-700 truncate">{out.party_name}</span>
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="whitespace-nowrap">{out.challan_date}</span>
+                        <span className="whitespace-nowrap">{formatDate(out.challan_date)}</span>
                         <span>•</span>
                         <span className="text-indigo-700 font-medium truncate">
                           {(out.process_carried_out === 'BROACHING / CNC TURNING COMPLETED' || out.process_carried_out === 'BROACHING / CNC TURNING')

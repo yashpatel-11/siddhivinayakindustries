@@ -17,7 +17,7 @@ import {
   Copy,
   Check
 } from 'lucide-react';
-import { api, getNextOutwardChallanNo } from '../services/api';
+import { api, getNextOutwardChallanNo, formatDate } from '../services/api';
 
 export default function OutwardChallans({
   onViewChallan,
@@ -71,7 +71,7 @@ export default function OutwardChallans({
     const header = [
       `Party: ${party_name || '-'}`,
       `Outward Challan No.: ${challan_no || '-'}`,
-      `Challan Date: ${challan_date || '-'}`,
+      `Challan Date: ${formatDate(challan_date)}`,
       `Vehicle No.: ${vehicle_no || '-'}`
     ];
     const itemLines = items.map((it, i) => {
@@ -773,7 +773,7 @@ export default function OutwardChallans({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold font-mono text-slate-900 text-sm">#{ch.challan_no}</span>
-                        <span className="text-xs text-slate-400 whitespace-nowrap">{ch.challan_date}</span>
+                        <span className="text-xs text-slate-400 whitespace-nowrap">{formatDate(ch.challan_date)}</span>
                       </div>
                       <div className="font-medium text-slate-800 text-sm mt-0.5 truncate">{ch.party_name}</div>
                     </div>
@@ -882,7 +882,7 @@ export default function OutwardChallans({
                       <div className="font-semibold font-mono text-slate-900 text-xs">#{ch.challan_no}</div>
                       <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3 h-3 text-slate-400" />
-                        <span>{ch.challan_date}</span>
+                        <span>{formatDate(ch.challan_date)}</span>
                       </div>
                     </td>
 
@@ -1216,7 +1216,7 @@ export default function OutwardChallans({
                                   const keyVal = lot.lot_key || `${lot.inward_challan_id}_${lot.inward_item_id || lIdx}`;
                                   return (
                                     <option key={keyVal} value={keyVal}>
-                                      Challan #{lot.inward_challan_no} (Dated: {lot.challan_date} | Heat: {lot.heat_no || '-'}{lot.batch_code ? ` | Batch: ${lot.batch_code}` : ''} | Inward: {lot.original_quantity} | Avail: {lot.available_stock} {lot.unit})
+                                      Challan #{lot.inward_challan_no} (Dated: {formatDate(lot.challan_date)} | Heat: {lot.heat_no || '-'}{lot.batch_code ? ` | Batch: ${lot.batch_code}` : ''} | Inward: {lot.original_quantity} | Avail: {lot.available_stock} {lot.unit})
                                     </option>
                                   );
                                 })}
@@ -1226,7 +1226,7 @@ export default function OutwardChallans({
                           </div>
 
                           {/* Grid 2: Line items inputs */}
-                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-1">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-1 items-end">
 
                             {/* Heat Number */}
                             <div>
@@ -1283,8 +1283,8 @@ export default function OutwardChallans({
 
                             {/* Dispatch Quantity */}
                             <div>
-                              <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                                Dispatch Qty (OK) <span className="text-rose-500">*</span>
+                              <label className="block text-xs font-medium text-slate-700 mb-1.5 whitespace-nowrap">
+                                Dispatch Qty <span className="text-rose-500">*</span>
                               </label>
                               <input
                                 type="number"

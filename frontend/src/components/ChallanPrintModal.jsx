@@ -1,7 +1,7 @@
 // frontend/src/components/ChallanPrintModal.jsx
 import React, { useState } from 'react';
 import { Printer, X, Download, Copy, Layers } from 'lucide-react';
-import { matchWorkshop } from '../services/api';
+import { matchWorkshop, formatDate } from '../services/api';
 
 export default function ChallanPrintModal({ challan, type = 'INWARD', workshop = 'siddhivinayak', onClose }) {
   if (!challan) return null;
@@ -97,7 +97,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
         <div className="p-2.5 divide-y divide-black/30">
           <div className="grid grid-cols-2 pb-1">
             <div><span className="font-semibold">Challan No.:</span> {challan.challan_no}</div>
-            <div><span className="font-semibold">Dated:</span> {challan.challan_date}</div>
+            <div><span className="font-semibold">Dated:</span> {formatDate(challan.challan_date)}</div>
           </div>
           <div className="grid grid-cols-2 py-1">
             <div><span className="font-semibold">Eway Bill No.:</span> {challan.eway_bill_no || 'N/A'}</div>
@@ -241,7 +241,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
       <div className="p-3 grid grid-cols-2 border-b border-black text-xs">
         <div>
           <p><span className="font-semibold">Place :</span> Rajkot</p>
-          <p className="mt-1"><span className="font-semibold">Date :</span> {challan.challan_date}</p>
+          <p className="mt-1"><span className="font-semibold">Date :</span> {formatDate(challan.challan_date)}</p>
           <p className="mt-2 text-[11px] text-slate-600">Note: Jobwork material to be returned after machining.</p>
         </div>
         <div className="text-right flex flex-col justify-between items-end h-20">
@@ -266,7 +266,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
             <div className="col-span-2">
               1. Date & Time of Despatch of Finished Goods to Parent Factory / Another Manufacturer and Entry No. and Date of receipt in the Account in Processing Factory
             </div>
-            <div className="pl-2 font-mono">{isOutward ? challan.challan_date : '_________________________'}</div>
+            <div className="pl-2 font-mono">{isOutward ? formatDate(challan.challan_date) : '_________________________'}</div>
           </div>
           <div className="p-1.5 grid grid-cols-3">
             <div className="col-span-2">
@@ -308,7 +308,7 @@ export default function ChallanPrintModal({ challan, type = 'INWARD', workshop =
         <div className="grid grid-cols-2 mt-3 pt-2 text-[11px]">
           <div>
             <p>Place: Rajkot</p>
-            <p>Date: {challan.challan_date}</p>
+            <p>Date: {formatDate(challan.challan_date)}</p>
           </div>
           <div className="text-right">
             <div className="h-8"></div>
