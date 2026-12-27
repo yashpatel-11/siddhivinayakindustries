@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { api, formatDate } from '../services/api';
+import DateInput from '../components/DateInput';
 import { exportPartyWiseToExcel, exportFullInventoryExcel } from '../utils/excelExport';
 
 const sumFields = (rows, outKey, mRejKey, fRejKey) =>
@@ -376,12 +377,12 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-xs font-medium text-slate-500">From</span>
-            <input
-              type="date"
+            <DateInput
               value={fromDate}
               max={toDate || undefined}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
+              onChange={setFromDate}
+              showIcon={false}
+              className="w-24 text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
               aria-label="From Date"
             />
           </div>
@@ -389,12 +390,12 @@ export default function StockManagement({ onNavigateWithData, currentWorkshop = 
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
             <span className="text-xs font-medium text-slate-500">To</span>
-            <input
-              type="date"
+            <DateInput
               value={toDate}
               min={fromDate || undefined}
-              onChange={(e) => setToDate(e.target.value)}
-              className="text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
+              onChange={setToDate}
+              showIcon={false}
+              className="w-24 text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
               aria-label="To Date"
             />
           </div>

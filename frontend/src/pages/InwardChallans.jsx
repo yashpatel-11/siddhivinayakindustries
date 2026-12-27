@@ -14,6 +14,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { api, formatDate } from '../services/api';
+import DateInput from '../components/DateInput';
 
 export default function InwardChallans({ 
   onViewChallan, 
@@ -529,12 +530,11 @@ export default function InwardChallans({
                   <label className="block text-xs font-medium text-slate-700 mb-1.5">
                     Challan Date *
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     required
                     value={formData.challan_date}
-                    onChange={(e) => setFormData({ ...formData, challan_date: e.target.value })}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                    onChange={(val) => setFormData({ ...formData, challan_date: val })}
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-mono"
                   />
                 </div>
 
