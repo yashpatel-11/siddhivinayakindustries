@@ -4,35 +4,22 @@ module.exports = withApi(async (req, res, db) => {
   const workshop = normalizeWorkshop(req.query.workshop);
 
   const [
-    partiesCountRes,
-    partsCountRes,
-    inCountRes,
-    outCountRes,
-    inTotalsRes,
-    outTotalsRes,
+    kpisRes,
     recentInRes,
     recentOutRes,
     topPartsRes
   ] = await Promise.all([
-    db.query('SELECT COUNT(*) AS cnt FROM parties WHERE workshop = $1', [workshop]),
-    db.query('SELECT COUNT(*) AS cnt FROM parts WHERE workshop = $1', [workshop]),
-    db.query('SELECT COUNT(*) AS cnt FROM inward_challans WHERE workshop = $1', [workshop]),
-    db.query('SELECT COUNT(*) AS cnt FROM outward_challans WHERE workshop = $1', [workshop]),
     db.query(
-      `SELECT COALESCE(SUM(ii.quantity), 0) AS total_inward_qty,
-              COALESCE(SUM(ii.amount), 0) AS total_inward_val
-       FROM inward_items ii
-       JOIN inward_challans ic ON ii.inward_id = ic.id
-       WHERE ic.workshop = $1`,
-      [workshop]
-    ),
-    db.query(
-      `SELECT COALESCE(SUM(oi.quantity), 0) AS total_outward_qty,
-              COALESCE(SUM(oi.waste_quantity), 0) AS total_waste_qty,
-              COALESCE(SUM(oi.amount), 0) AS total_outward_val
-       FROM outward_items oi
-       JOIN outward_challans oc ON oi.outward_id = oc.id
-       WHERE oc.workshop = $1`,
+      `SELECT
+         (SELECT COUNT(*) FROM parties WHERE workshop = $1) AS parties_count,
+         (SELECT COUNT(*) FROM parts WHERE workshop = $1) AS parts_count,
+         (SELECT COUNT(*) FROM inward_challans WHERE workshop = $1) AS inward_challans_count,
+         (SELECT COUNT(*) FROM outward_challans WHERE workshop = $1) AS outward_challans_count,
+         (SELECT COALESCE(SUM(ii.quantity), 0) FROM inward_items ii JOIN inward_challans ic ON ii.inward_id = ic.id WHERE ic.workshop = $1) AS total_inward_qty,
+         (SELECT COALESCE(SUM(ii.amount), 0) FROM inward_items ii JOIN inward_challans ic ON ii.inward_id = ic.id WHERE ic.workshop = $1) AS total_inward_val,
+         (SELECT COALESCE(SUM(oi.quantity), 0) FROM outward_items oi JOIN outward_challans oc ON oi.outward_id = oc.id WHERE oc.workshop = $1) AS total_outward_qty,
+         (SELECT COALESCE(SUM(oi.waste_quantity), 0) FROM outward_items oi JOIN outward_challans oc ON oi.outward_id = oc.id WHERE oc.workshop = $1) AS total_waste_qty,
+         (SELECT COALESCE(SUM(oi.amount), 0) FROM outward_items oi JOIN outward_challans oc ON oi.outward_id = oc.id WHERE oc.workshop = $1) AS total_outward_val`,
       [workshop]
     ),
     db.query(
@@ -90,24 +77,25 @@ module.exports = withApi(async (req, res, db) => {
     )
   ]);
 
-  const totalInwardQty = Number(inTotalsRes.rows[0]?.total_inward_qty || 0);
-  const totalOutwardQty = Number(outTotalsRes.rows[0]?.total_outward_qty || 0);
-  const totalWasteQty = Number(outTotalsRes.rows[0]?.total_waste_qty || 0);
+  const k = kpisRes.rows[0] || {};
+  const totalInwardQty = Number(k.total_inward_qty || 0);
+  const totalOutwardQty = Number(k.total_outward_qty || 0);
+  const totalWasteQty = Number(k.total_waste_qty || 0);
 
   return send(res, 200, {
     status: 'success',
     data: {
       kpis: {
-        parties_count: Number(partiesCountRes.rows[0]?.cnt || 0),
-        parts_count: Number(partsCountRes.rows[0]?.cnt || 0),
-        inward_challans_count: Number(inCountRes.rows[0]?.cnt || 0),
-        outward_challans_count: Number(outCountRes.rows[0]?.cnt || 0),
+        parties_count: Number(k.parties_count || 0),
+        parts_count: Number(k.parts_count || 0),
+        inward_challans_count: Number(k.inward_challans_count || 0),
+        outward_challans_count: Number(k.outward_challans_count || 0),
         total_inward_qty: totalInwardQty,
         total_outward_qty: totalOutwardQty,
         total_waste_qty: totalWasteQty,
         current_floor_stock: totalInwardQty - (totalOutwardQty + totalWasteQty),
-        total_inward_value: Number(inTotalsRes.rows[0]?.total_inward_val || 0),
-        total_outward_value: Number(outTotalsRes.rows[0]?.total_outward_val || 0)
+        total_inward_value: Number(k.total_inward_val || 0),
+        total_outward_value: Number(k.total_outward_val || 0)
       },
       recent_inwards: recentInRes.rows,
       recent_outwards: recentOutRes.rows,

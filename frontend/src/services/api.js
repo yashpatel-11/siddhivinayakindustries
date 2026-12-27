@@ -12,6 +12,14 @@ try {
 }
 
 let isLiveBackend = false;
+const masterCache = new Map(); // Cache parties/parts per workshop for 60s across tab switches
+const CACHE_TTL_MS = 60000;
+
+function invalidateMasterCache(prefix) {
+  for (const key of masterCache.keys()) {
+    if (key.startsWith(prefix)) masterCache.delete(key);
+  }
+}
 let currentWorkshop = 'siddhivinayak';
 try {
   currentWorkshop = localStorage.getItem('sv_current_workshop') || 'siddhivinayak';
@@ -129,52 +137,74 @@ export const api = {
 
   async getParties(workshop = null) {
     const ws = workshop || currentWorkshop;
+    const key = `parties:${ws}`;
+    const cached = masterCache.get(key);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return cached.val;
     const res = await request(`parties?workshop=${ws}`);
-    return { data: res.data, isLive: true };
+    const val = { data: res.data, isLive: true };
+    masterCache.set(key, { ts: Date.now(), val });
+    return val;
   },
 
   async createParty(party, workshop = null) {
     const ws = party.workshop || workshop || currentWorkshop;
-    return await request('parties', {
+    const res = await request('parties', {
       method: 'POST',
       body: JSON.stringify({ ...party, workshop: ws })
     });
+    invalidateMasterCache('parties:');
+    return res;
   },
 
   async updateParty(party) {
-    return await request('parties', {
+    const res = await request('parties', {
       method: 'PUT',
       body: JSON.stringify(party)
     });
+    invalidateMasterCache('parties:');
+    return res;
   },
 
   async deleteParty(id) {
-    return await request(`parties?id=${id}`, { method: 'DELETE' });
+    const res = await request(`parties?id=${id}`, { method: 'DELETE' });
+    invalidateMasterCache('parties:');
+    return res;
   },
 
   async getParts(workshop = null) {
     const ws = workshop || currentWorkshop;
+    const key = `parts:${ws}`;
+    const cached = masterCache.get(key);
+    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return cached.val;
     const res = await request(`parts?workshop=${ws}`);
-    return { data: res.data, isLive: true };
+    const val = { data: res.data, isLive: true };
+    masterCache.set(key, { ts: Date.now(), val });
+    return val;
   },
 
   async createPart(part, workshop = null) {
     const ws = part.workshop || workshop || currentWorkshop;
-    return await request('parts', {
+    const res = await request('parts', {
       method: 'POST',
       body: JSON.stringify({ ...part, workshop: ws })
     });
+    invalidateMasterCache('parts:');
+    return res;
   },
 
   async updatePart(part) {
-    return await request('parts', {
+    const res = await request('parts', {
       method: 'PUT',
       body: JSON.stringify(part)
     });
+    invalidateMasterCache('parts:');
+    return res;
   },
 
   async deletePart(id) {
-    return await request(`parts?id=${id}`, { method: 'DELETE' });
+    const res = await request(`parts?id=${id}`, { method: 'DELETE' });
+    invalidateMasterCache('parts:');
+    return res;
   },
 
   async getInwards(workshop = null) {

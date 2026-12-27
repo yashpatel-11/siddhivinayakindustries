@@ -1,15 +1,16 @@
 // frontend/src/App.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import Dashboard from './pages/Dashboard';
-import StockManagement from './pages/StockManagement';
-import InwardChallans from './pages/InwardChallans';
-import OutwardChallans from './pages/OutwardChallans';
-import Parties from './pages/Parties';
-import Parts from './pages/Parts';
-import ChallanPrintModal from './components/ChallanPrintModal';
 import PinLockScreen from './components/PinLockScreen';
 import { api } from './services/api';
+
+const StockManagement = lazy(() => import('./pages/StockManagement'));
+const InwardChallans = lazy(() => import('./pages/InwardChallans'));
+const OutwardChallans = lazy(() => import('./pages/OutwardChallans'));
+const Parties = lazy(() => import('./pages/Parties'));
+const Parts = lazy(() => import('./pages/Parts'));
+const ChallanPrintModal = lazy(() => import('./components/ChallanPrintModal'));
 
 export default function App() {
   const [isLocked, setIsLocked] = useState(() => {
@@ -31,9 +32,10 @@ export default function App() {
   const [prefillOutward, setPrefillOutward] = useState(null);
 
   useEffect(() => {
+    if (isLocked) return;
     checkBackend();
     loadDashboard(currentWorkshop);
-  }, [currentWorkshop]);
+  }, [currentWorkshop, isLocked]);
 
   const checkBackend = async () => {
     const status = await api.checkHealth();
@@ -118,7 +120,8 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {activeTab === 'dashboard' && (
+        <Suspense fallback={<div className="py-12 text-center text-sm text-slate-400">Loading...</div>}>
+          {activeTab === 'dashboard' && (
           <Dashboard
             dashboardData={dashboardData}
             onNavigate={handleNavigate}
@@ -160,6 +163,7 @@ export default function App() {
         {activeTab === 'parts' && (
           <Parts currentWorkshop={currentWorkshop} onActionComplete={handleActionComplete} />
         )}
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -175,12 +179,14 @@ export default function App() {
 
       {/* Printable Challan Modal */}
       {printingChallan && (
-        <ChallanPrintModal
-          challan={printingChallan.data}
-          type={printingChallan.type}
-          workshop={printingChallan.data?.workshop || currentWorkshop}
-          onClose={() => setPrintingChallan(null)}
-        />
+        <Suspense fallback={null}>
+          <ChallanPrintModal
+            challan={printingChallan.data}
+            type={printingChallan.type}
+            workshop={printingChallan.data?.workshop || currentWorkshop}
+            onClose={() => setPrintingChallan(null)}
+          />
+        </Suspense>
       )}
 
     </div>

@@ -1,12 +1,12 @@
 // frontend/src/utils/excelExport.js
-import * as XLSX from 'xlsx';
 import { formatDate } from '../services/api';
 
 /**
  * Exports Party-wise stock data into a formatted Microsoft Excel (.xlsx) file.
  * Can export all parties and parts, or filter for a specific part.
  */
-export function exportPartyWiseToExcel(partyWiseData = [], matrixData = [], specificPartNo = null) {
+export async function exportPartyWiseToExcel(partyWiseData = [], matrixData = [], specificPartNo = null) {
+  const XLSX = await import('xlsx');
   const dateStr = formatDate(new Date().toISOString().slice(0, 10));
   const timeStr = new Date().toLocaleTimeString();
 
@@ -96,7 +96,8 @@ export function exportPartyWiseToExcel(partyWiseData = [], matrixData = [], spec
  * Sheet 1: Party-wise Stock
  * Sheet 2: Part-wise Stock Summary
  */
-export function exportFullInventoryExcel(partWiseData = [], partyWiseData = []) {
+export async function exportFullInventoryExcel(partWiseData = [], partyWiseData = []) {
+  const XLSX = await import('xlsx');
   const dateStr = formatDate(new Date().toISOString().slice(0, 10));
   const workbook = XLSX.utils.book_new();
 
